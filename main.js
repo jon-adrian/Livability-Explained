@@ -1,3 +1,4 @@
+
 // Matches the Scrollama approach in DSC 106 Lab 8.
 import scrollama from 'https://cdn.jsdelivr.net/npm/scrollama@3.2.0/+esm';
 
@@ -9,6 +10,10 @@ const metrics = [
 ];
 
 // Simple D3 placeholder: markers are NOT real cities or a geographic map.
+// Shared in-memory preference state; map.js listens for the same custom event.
+window.livabilityPreferences = window.livabilityPreferences || {housingMax: 3800000, housingEnabled: false};
+const preferences = window.livabilityPreferences;
+const formatUSD = d3.format('$,.0f');
 const svg = d3.select('#demo-viz');
 const points = [
   { x: 148, y: 135, label: 'Climate' },
@@ -52,13 +57,79 @@ svg.selectAll('.marker-label')
   .attr('fill', '#577083')
   .text(d => d.label);
 
+let currentStep = 0;
+let housingData = [];
+const storySlider = document.querySelector('#housing-max-story');
+const storyLabel = document.querySelector('#housing-max-label');
+const storyCount = document.querySelector('#housing-story-count');
+const histPanel = d3.select('#housing-hist-panel');
+const vizPanel = d3.select('.viz-container');
+
+function updateHousingControls() {
+  storySlider.value = preferences.housingMax;
+  storyLabel.textContent = preferences.housingEnabled ? formatUSD(preferences.housingMax) : 'All prices';
+  if (housingData.length) {
+    const count = housingData.filter(v => !preferences.housingEnabled || v <= preferences.housingMax).length;
+    storyCount.textContent = `${count.toLocaleString()} of ${housingData.length.toLocaleString()} cities match your budget`;
+  }
+  drawHousingHistogram();
+}
+
+function setHousingPreference(value, enabled = true) {
+  preferences.housingMax = Number(value);
+  preferences.housingEnabled = Boolean(enabled);
+  updateHousingControls();
+  window.dispatchEvent(new CustomEvent('livability:filters-changed', {detail: {...preferences}}));
+}
+window.addEventListener('livability:filters-changed', updateHousingControls);
+storySlider.addEventListener('input', event => setHousingPreference(event.target.value));
+document.querySelector('#housing-clear-story').addEventListener('click', () => setHousingPreference(3800000, false));
+
+function drawHousingHistogram() {
+  if (!housingData.length) return;
+  const chart = d3.select('#housing-hist');
+  const W = 560, H = 340, margin = {top:30,right:22,bottom:64,left:54};
+  chart.attr('viewBox', `0 0 ${W} ${H}`);
+  const min = d3.min(housingData), max = d3.max(housingData);
+  const logMin = Math.log10(min), logMax = Math.log10(max);
+  const x = d3.scaleLinear().domain([logMin,logMax]).range([margin.left,W-margin.right]);
+  const bins = d3.bin().domain([logMin,logMax]).thresholds(24)(housingData.map(Math.log10));
+  const y = d3.scaleLinear().domain([0,d3.max(bins,d=>d.length)*1.12]).range([H-margin.bottom,margin.top]);
+  chart.selectAll('*').remove();
+  chart.append('g').selectAll('rect').data(bins).join('rect')
+    .attr('x', d=>x(d.x0)+1).attr('width',d=>Math.max(0,x(d.x1)-x(d.x0)-2))
+    .attr('y',d=>y(d.length)).attr('height',d=>y(0)-y(d.length))
+    .attr('rx',2).attr('fill',d=> (!preferences.housingEnabled || Math.pow(10,d.x1) <= preferences.housingMax) ? '#328aa7':'#b7c9d4');
+  chart.append('g').attr('transform', `translate(0,${H-margin.bottom})`)
+    .call(d3.axisBottom(x).tickValues([100000,200000,400000,800000,1600000,3200000].filter(v=>v>=min&&v<=max).map(Math.log10)).tickFormat(v=>'$'+d3.format('.2s')(Math.pow(10,v))))
+    .selectAll('text').attr('font-size',12);
+  chart.append('g').attr('transform',`translate(${margin.left},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('d')));
+  chart.append('text').attr('x',W/2).attr('y',H-15).attr('text-anchor','middle').attr('fill','#506477').text('Zillow home value index (logarithmic scale)');
+  chart.append('text').attr('x',margin.left).attr('y',17).attr('fill','#506477').attr('font-size',13).text('Number of cities');
+  if (preferences.housingEnabled) {
+    const cx = x(Math.log10(Math.max(min,Math.min(max,preferences.housingMax))));
+    chart.append('line').attr('x1',cx).attr('x2',cx).attr('y1',margin.top).attr('y2',H-margin.bottom).attr('stroke','#d97706').attr('stroke-width',3).attr('stroke-dasharray','5,4');
+  }
+}
+
+d3.csv('city_metrics.csv', d=> ({housing: +d.housing})).then(rows=>{
+  housingData = rows.map(d=>d.housing).filter(Number.isFinite).filter(v=>v>0);
+  updateHousingControls();
+}).catch(error=>{
+  console.error('Histogram data failed to load',error);
+  storyCount.textContent='Could not load housing data. Use a local server.';
+});
+
 function updateStep(index) {
+  currentStep = index;
+  histPanel.style('display', index === 1 ? 'block':'none');
+  vizPanel.style('display', index === 1 ? 'none':'block');
   const selected = metrics[index];
 
   d3.selectAll('#story .step').classed('is-active', (d, i) => i === index);
   d3.select('#step-counter').text(`${String(index + 1).padStart(2, '0')} / 03`);
   d3.select('#graphic-title').text(selected.title);
-  d3.select('#graphic-description').text(selected.description);
+  d3.select('#graphic-description').text(index === 1 ? 'Zillow home value distribution. Adjust the budget slider on the left.' : selected.description);
 
   // This is the part that will update the real map later.
   markers.interrupt().transition().duration(450)

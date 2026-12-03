@@ -1,3 +1,4 @@
+
 :root {
   --bg: #f6f8fa;
   --ink: #13253b;
@@ -62,3 +63,14 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 /* The explorer keeps the normal (non-sticky) page flow. */
 #explorer.playground { padding: 100px 0 90px; }
 #explorer .explorer-intro { max-width: 780px; margin-bottom: 26px; }
+
+/* First final-project milestone: housing histogram in the sticky story */
+.housing-filter-story { margin-top: 22px; padding: 16px; background:#e8f2f8; border-radius:12px; }
+.housing-filter-story label { display:flex; flex-wrap:wrap; justify-content:space-between; font-weight:600; font-size:.92rem; gap:10px; }
+.housing-filter-story input[type=range] {width:100%; accent-color:#328aa7; margin:16px 0 6px; cursor:pointer;}
+.housing-filter-story p {font-size:.82rem;margin:0 0 12px;}
+.housing-filter-story button {border:1px solid #a6bfce; background:white; border-radius:7px; padding:7px 10px; cursor:pointer; color:#285c7e;}
+#housing-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
+#housing-hist {width:100%;height:calc(100% - 42px);display:block;}
+.housing-hist-note {font-size:.75rem; color:#66768a; margin:0; text-align:center;}
+#housing-hist-panel[hidden] {display:none;}

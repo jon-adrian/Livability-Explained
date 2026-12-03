@@ -1,3 +1,4 @@
+
 /* Standalone D3 city map. Compatible with your later Scrollama story/map setup. */
 const $ = (s) => document.querySelector(s);
 const formatNumber = d3.format(',');
@@ -14,6 +15,33 @@ const statesLayer = mapRoot.append('g');
 const citiesLayer = mapRoot.append('g');
 let width = 1100, height = 600, projection, path, cities = [], zoom, currentTransform = d3.zoomIdentity;
 let allData = [], coordinatesFrom = '';
+const housingPrefs = window.livabilityPreferences || (window.livabilityPreferences = {housingMax:3800000,housingEnabled:false});
+const housingEnabledInput = $('#housing-filter-enabled');
+const housingMaxInput = $('#housing-max-map');
+const housingMapLabel = $('#housing-map-label');
+const housingMatchCount = $('#housing-match-count');
+function passesHousing(city) {
+  return !housingPrefs.housingEnabled || (valid(city.housing) && +city.housing <= housingPrefs.housingMax);
+}
+function updateHousingMapFilter() {
+  housingEnabledInput.checked = housingPrefs.housingEnabled;
+  housingMaxInput.value = housingPrefs.housingMax;
+  housingMapLabel.textContent = housingPrefs.housingEnabled ? formatMoney(housingPrefs.housingMax) : 'All prices';
+  const matching = allData.filter(passesHousing).length;
+  housingMatchCount.textContent = `${formatNumber(matching)} of ${formatNumber(allData.length)} cities match · ${formatNumber(cities.filter(passesHousing).length)} located on map`;
+  if (citiesLayer) {
+    citiesLayer.selectAll('.city')
+      .attr('opacity',d=>passesHousing(d)?0.88:0.10)
+      .style('pointer-events',d=>passesHousing(d)?'auto':'none');
+    clearCityHover();
+  }
+}
+function publishHousingFilter() {
+  window.dispatchEvent(new CustomEvent('livability:filters-changed',{detail:{...housingPrefs}}));
+}
+housingEnabledInput.addEventListener('change', e => {housingPrefs.housingEnabled=e.target.checked;publishHousingFilter();});
+housingMaxInput.addEventListener('input', e => {housingPrefs.housingMax=+e.target.value; housingPrefs.housingEnabled=true;publishHousingFilter();});
+window.addEventListener('livability:filters-changed',updateHousingMapFilter);
 
 // Known-city backup when the online all-city coordinate reference is inaccessible.
 // They are real geographic coordinates, not simulated point positions.
@@ -174,6 +202,7 @@ function findNearbyCity(event) {
   let minDistanceSquared = threshold * threshold;
   let nearest = null;
   for (const city of plottedCities) {
+    if (!passesHousing(city)) continue;
     const dx = mouseX - city.projected[0];
     const dy = mouseY - city.projected[1];
     const distanceSquared = dx * dx + dy * dy;
@@ -206,7 +235,8 @@ function zoomRadius(d) {
 }
 
 function updateDots() {
-  citiesLayer.selectAll('.city').attr('r', zoomRadius).attr('fill',colorFor).attr('opacity',selected.size ? 0.88 : 0.65);
+  citiesLayer.selectAll('.city').attr('r', zoomRadius).attr('fill',colorFor);
+  updateHousingMapFilter();
   const primary = ['temperature','housing','population'].find(m => selected.has(m));
   $('#legend').textContent = primary ? `Color: ${metricInfo[primary].label.toLowerCase()} · size: ${selected.has('population') ? 'population' : 'constant'}` : 'Select a metric to display tooltips';
   hideTooltip();
@@ -266,6 +296,7 @@ async function init() {
     allData = rows;
     combineData(coords);
     drawMap(us);
+    updateHousingMapFilter();
   } catch (err) {
     console.error(err);
     $('#status').textContent = 'Unable to load map';

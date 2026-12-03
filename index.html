@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,8 +42,13 @@
         <div class="step-card">
           <p class="step-number">02 / 03</p>
           <h2>Housing affordability</h2>
-          <p>Housing costs influence where people can comfortably live. This step will eventually show our housing affordability index.</p>
-          <p class="future-feature">Slider coming later</p>
+          <p>Housing affordability depends on your budget. Choose the maximum typical home value you would consider. The distribution shows how many cities fall within different home-value ranges; your cutoff carries into the final map.</p>
+          <div class="housing-filter-story">
+            <label for="housing-max-story">Maximum Zillow home value <strong id="housing-max-label">All prices</strong></label>
+            <input id="housing-max-story" type="range" min="60000" max="3800000" step="10000" value="3800000" aria-label="Maximum housing value" />
+            <p id="housing-story-count" aria-live="polite">Loading city distribution…</p>
+            <button type="button" id="housing-clear-story">Clear housing cutoff</button>
+          </div>
         </div>
       </article>
 
@@ -58,15 +64,19 @@
 
     <aside id="sticky-graphic" class="graphic" aria-label="Sticky visualization placeholder">
       <div class="graphic-header">
-        <span class="graphic-caption">STICKY GRAPHIC · DEMO ONLY</span>
+        <span class="graphic-caption">STICKY GRAPHIC · INTERACTIVE PREVIEW</span>
         <span id="step-counter" aria-live="polite">01 / 03</span>
       </div>
       <h3 id="graphic-title">Climate comfort</h3>
       <p id="graphic-description">Scroll to see this panel change.</p>
-      <!-- Replace ONLY this SVG / placeholder with your actual map later. -->
+      <!-- This panel shows the housing distribution when the housing story step is active. -->
       <div class="viz-container">
         <svg id="demo-viz" viewBox="0 0 600 370" role="img" aria-label="Illustrative points showing which story step is active"></svg>
-        <span class="viz-note">Illustrative markers — not geographic data</span>
+        <span class="viz-note" id="demo-note">Illustrative markers — not geographic data</span>
+      </div>
+      <div id="housing-hist-panel" hidden>
+        <svg id="housing-hist" role="img" aria-label="Histogram of Zillow Home Value Index across cities"></svg>
+        <p class="housing-hist-note">Each bar represents a home-value range across the 1,307 cities. The dotted line marks your maximum.</p>
       </div>
     </aside>
   </section>
@@ -84,6 +94,12 @@
           <label class="toggle"><input type="checkbox" name="metric" value="housing" checked /><span class="swatch housing"></span><span>Home value <small>October 31, 2026</small></span></label>
           <label class="toggle"><input type="checkbox" name="metric" value="population" checked /><span class="swatch population"></span><span>Population <small>2025 estimate</small></span></label>
         </div>
+        <div class="housing-map-filter">
+          <label><input type="checkbox" id="housing-filter-enabled"> Apply maximum home-value filter</label>
+          <label for="housing-max-map">Maximum <strong id="housing-map-label">All prices</strong></label>
+          <input type="range" id="housing-max-map" min="60000" max="3800000" step="10000" value="3800000" />
+          <p id="housing-match-count" aria-live="polite">Loading filter results…</p>
+        </div>
         <div class="legend-note">Enable any combination. Hover tooltips include the city and the selected metrics. Dot color follows the first enabled metric (temperature, then housing, then population).</div>
       </div>
       <div class="map-shell" aria-label="Interactive map of U.S. cities">
@@ -96,7 +112,7 @@
         </div>
         <div class="map-footer"><span id="map-count">Matching city locations…</span><span id="legend"></span></div>
       </div>
-      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
+      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. The housing cutoff filters city eligibility independently from the metric-display checkboxes. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
     </div>
   </section>
 

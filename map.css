@@ -42,30 +42,28 @@
 #explorer .method strong{color:#344b60}
 @media(max-width:700px){#explorer .controls{padding:15px}#explorer .toggle{min-width:100%}#explorer .map-topline{padding:15px}#explorer .map-actions{gap:5px}#explorer .map-actions button{padding:7px}#map-wrapper{min-height:350px}#explorer .map-hint{font-size:10px;bottom:10px;left:10px}}
 
-#explorer .housing-map-filter {display:grid;grid-template-columns:minmax(170px,1fr) minmax(180px,1fr);gap:9px 22px;margin-top:17px;padding:14px;border:1px solid #435a72;border-radius:9px;background:#20354a;}
-#explorer .housing-map-filter label {font-size:12px;color:#ddebf8;}
-#explorer .housing-map-filter input[type=range] {grid-column:1/-1;width:100%;accent-color:#7fd6b2;}
-#explorer .housing-map-filter input[type=checkbox] {accent-color:#7fd6b2;}
-#explorer .housing-map-filter p {grid-column:1/-1;margin:0;color:#a9dfc7;font-size:12px;}
-@media(max-width:700px){#explorer .housing-map-filter{grid-template-columns:1fr;}}
+/* Per-variable filter: minimum and/or maximum, each with its own checkbox + slider. */
+#explorer .map-var-filter {display:grid;grid-template-columns:1fr 1fr;gap:9px 22px;margin-top:12px;padding:14px;border:1px solid #435a72;border-radius:9px;background:#20354a;transition:opacity .2s;}
+#explorer .map-var-filter.is-off {opacity:.6;}
+#explorer .map-var-filter .bound {display:flex;flex-direction:column;gap:4px;min-width:0;}
+#explorer .map-var-filter .bound.full {grid-column:1/-1;}
+#explorer .map-var-filter label {font-size:12px;color:#ddebf8;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+#explorer .map-var-filter label strong {margin-left:auto;}
+#explorer .map-var-filter input[type=range] {width:100%;}
+#explorer .map-var-filter p {grid-column:1/-1;margin:0;color:#a9dfc7;font-size:12px;}
+#explorer .temperature-map-filter input {accent-color:#e5aa67;}
+#explorer .housing-map-filter input {accent-color:#8a9ae9;}
+#explorer .population-map-filter input {accent-color:#aa92d9;}
+#explorer .temperature-map-filter {margin-top:17px;}
+@media(max-width:700px){#explorer .map-var-filter{grid-template-columns:1fr;}}
 
-/* Population range on final map (distinct from metric display checkboxes) */
-#explorer .population-map-filter {display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;margin-top:12px;padding:14px;border:1px solid #435a72;border-radius:9px;background:#20354a;}
-#explorer .population-map-filter label {font-size:12px;color:#ddebf8;}
-#explorer .population-map-filter label:first-child {grid-column:1/-1;}
-#explorer .population-map-filter input[type=range] {width:100%;accent-color:#aa92d9;}
-#explorer .population-map-filter input[type=checkbox] {accent-color:#aa92d9;}
-#explorer .population-map-filter p {grid-column:1/-1;margin:0;color:#a9dfc7;font-size:12px;}
-@media(max-width:700px){#explorer .population-map-filter{grid-template-columns:1fr;}}
-
-/* Annual-temperature filter on the final city explorer */
-#explorer .temperature-map-filter {display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;margin-top:17px;padding:14px;border:1px solid #435a72;border-radius:9px;background:#20354a;}
-#explorer .temperature-map-filter label {font-size:12px;color:#ddebf8;}
-#explorer .temperature-map-filter label:first-child {grid-column:1/-1;}
-#explorer .temperature-map-filter input[type=range] {width:100%;accent-color:#e5aa67;}
-#explorer .temperature-map-filter input[type=checkbox] {accent-color:#e5aa67;}
-#explorer .temperature-map-filter p {grid-column:1/-1;margin:0;color:#a9dfc7;font-size:12px;}
-@media(max-width:700px){#explorer .temperature-map-filter{grid-template-columns:1fr;}}
+/* How many cities match: the headline result of the explorer. */
+#explorer .match-summary {margin-top:14px;padding:14px 16px;border-radius:10px;background:#0f2a24;border:1px solid #2f6b58;}
+#explorer #match-count {font-size:17px;color:#e6f6ef;}
+#explorer #match-count strong {font-size:24px;color:#8fe3c0;font-variant-numeric:tabular-nums;}
+#explorer #match-count span {font-size:12px;color:#9fbfb3;}
+#explorer #match-choices {font-size:12px;color:#b9d9cc;margin-top:4px;}
+#explorer #match-choices:empty {display:none;}
 
 /* Preset suggestions are opt-in and do not change saved choices automatically. */
 #explorer .preset-panel { margin-top: 17px; padding: 16px; background: #1b3045; border: 1px solid #3d536a; border-radius: 10px; }

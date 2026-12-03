@@ -70,10 +70,6 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 .housing-filter-story input[type=range] {width:100%; accent-color:#328aa7; margin:16px 0 6px; cursor:pointer;}
 .housing-filter-story p {font-size:.82rem;margin:0 0 12px;}
 .housing-filter-story button {border:1px solid #a6bfce; background:white; border-radius:7px; padding:7px 10px; cursor:pointer; color:#285c7e;}
-#housing-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
-#housing-hist {width:100%;height:calc(100% - 42px);display:block;}
-.housing-hist-note {font-size:.75rem; color:#66768a; margin:0; text-align:center;}
-#housing-hist-panel[hidden] {display:none;}
 
 /* Population-range story step and histogram */
 .population-filter-story { margin-top:22px; padding:16px; background:#eeeaf5; border-radius:12px; }
@@ -81,10 +77,6 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 .population-filter-story input[type=range] {width:100%;accent-color:#8265b0;cursor:pointer;margin:10px 0 6px;}
 .population-filter-story p {font-size:.82rem;margin:8px 0 12px;}
 .population-filter-story button {border:1px solid #bdafd3;background:white;border-radius:7px;padding:7px 10px;cursor:pointer;color:#5a4185;}
-#population-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
-#population-hist {width:100%;height:calc(100% - 42px);display:block;}
-.population-hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
-#population-hist-panel[hidden]{display:none;}
 
 /* Climate comfort / annual-temperature proxy */
 .temperature-filter-story { margin-top:22px; padding:16px; background:#fff0e3; border-radius:12px; }
@@ -92,10 +84,6 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 .temperature-filter-story input[type=range] {width:100%;accent-color:#db8242;cursor:pointer;margin:10px 0 6px;}
 .temperature-filter-story p {font-size:.82rem;margin:8px 0 12px;}
 .temperature-filter-story button {border:1px solid #dfb08b;background:white;border-radius:7px;padding:7px 10px;cursor:pointer;color:#985020;}
-#temperature-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
-#temperature-hist {width:100%;height:calc(100% - 42px);display:block;}
-.temperature-hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
-#temperature-hist-panel[hidden] {display:none;}
 
 
 /* Narrative sections added before/after the three interactive metric slides. */
@@ -132,3 +120,21 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 
 /* Low / medium / high groups are data terciles, not normative scores. */
 .thirds-caption { text-align: center; font-size: .7rem; color: #546b7d; padding: 2px 8px 0; }
+
+/* Shared histogram panels; the cutoff line can be dragged directly on the chart. */
+.hist-panel {height:calc(100% - 124px);padding:5px 4px;}
+.hist-panel[hidden] {display:none;}
+.hist-panel svg {width:100%;height:calc(100% - 42px);display:block;cursor:ew-resize;touch-action:pan-y;user-select:none;}
+.hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
+
+/* One cutoff per variable in the story, plus a max/min checkbox. */
+.step .direction-toggle {flex-wrap:nowrap !important; justify-content:flex-start !important; align-items:center; gap:8px !important; font-weight:500 !important; font-size:.86rem !important; cursor:pointer;}
+.step .direction-toggle input {width:16px;height:16px;margin:0;}
+.step .filter-help {font-size:.8rem !important; color:#6a7b8c !important; margin:0 0 6px !important;}
+.step [id$=story-count] strong {color:var(--ink);}
+
+/* "What it measures / where it comes from" for each variable. */
+.data-explainer {margin-top:18px;padding-top:14px;border-top:1px solid #dae4ec;}
+.data-explainer p {font-size:.84rem;line-height:1.55;margin:0 0 8px;color:#5a6d80;}
+.data-explainer strong {color:#33485d;}
+.conclusion p strong {color:#fff;}

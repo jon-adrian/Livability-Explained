@@ -66,3 +66,12 @@
 #explorer .temperature-map-filter input[type=checkbox] {accent-color:#e5aa67;}
 #explorer .temperature-map-filter p {grid-column:1/-1;margin:0;color:#a9dfc7;font-size:12px;}
 @media(max-width:700px){#explorer .temperature-map-filter{grid-template-columns:1fr;}}
+
+/* Preset suggestions are opt-in and do not change saved choices automatically. */
+#explorer .preset-panel { margin-top: 17px; padding: 16px; background: #1b3045; border: 1px solid #3d536a; border-radius: 10px; }
+#explorer .preset-heading { color: #d4eaf8; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+#explorer .preset-panel p { color: #b7cbdc; font-size: 12px; margin: 7px 0 11px; max-width: none; }
+#explorer .preset-buttons { display: flex; flex-wrap: wrap; gap: 9px; }
+#explorer .preset-buttons button { cursor: pointer; border: 1px solid #557793; border-radius: 8px; background: #284660; padding: 9px 12px; color: #f1f8fd; font: inherit; font-size: 12px; }
+#explorer .preset-buttons button:hover, #explorer .preset-buttons button:focus-visible { background: #38617f; }
+#explorer #preset-status { margin-bottom: 0; color: #9fdec5; }

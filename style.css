@@ -138,3 +138,40 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 .data-explainer p {font-size:.84rem;line-height:1.55;margin:0 0 8px;color:#5a6d80;}
 .data-explainer strong {color:#33485d;}
 .conclusion p strong {color:#fff;}
+
+
+/* Final takeaway: a data-backed, interactive cross-variable comparison. */
+.tradeoff-lab { padding: 86px 0 92px; background: #f8fbfd; }
+.tradeoff-lead { max-width: 780px; color: #4d6072; font-size: 1.04rem; }
+.tradeoff-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 18px; }
+.tradeoff-toolbar label { font-size: .9rem; font-weight: 700; color: #38546c; }
+.tradeoff-toolbar select { max-width: 100%; min-height: 40px; padding: 8px 11px; font: inherit; color: #172f46; border: 1px solid #9ab0c4; border-radius: 8px; background: white; }
+.tradeoff-graphic { background: white; padding: 20px; border: 1px solid #d1dee8; border-radius: 16px; box-shadow: 0 6px 20px #2945630b; }
+.tradeoff-figure-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.tradeoff-figure-head strong { font-size: 1.1rem; }
+#tradeoff-summary { color: #14644f; font-size: .9rem; font-weight: 750; }
+.tradeoff-chart-wrap { position: relative; width: 100%; }
+#tradeoff-chart { width: 100%; height: auto; display: block; aspect-ratio: 960 / 490; overflow: visible; touch-action: manipulation; }
+#tradeoff-chart .axis text { fill: #51687c; font-size: 12px; }
+#tradeoff-chart .axis path, #tradeoff-chart .axis line { stroke: #9eb2c3; }
+.tradeoff-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; color: #526b7e; font-size: .8rem; }
+.tradeoff-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.tradeoff-swatch.selected { background: #16866f; }
+.tradeoff-swatch.muted { background: #c6d3dc; margin-left: 12px; }
+.tradeoff-line-sample { display: inline-block; width: 20px; border-top: 2px dashed #c87932; margin-left: 12px; }
+.tradeoff-note, .tradeoff-examples { color: #546b7d; font-size: .85rem; line-height: 1.6; }
+.tradeoff-note { margin: 9px 0 0; }
+.tradeoff-examples { margin: 16px 0 0; min-height: 1.2em; }
+.tradeoff-tooltip { position: absolute; pointer-events: none; z-index: 4; max-width: 260px; color: #143148; background: #fff; border: 1px solid #b6c8d6; border-radius: 9px; box-shadow: 0 8px 24px #152b3d40; padding: 10px 13px; font-size: .83rem; line-height: 1.6; }
+.tradeoff-tooltip[hidden] { display: none; }
+.color-setting { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.color-setting label { color: #d9e8f2; font-size: 12px; font-weight: 700; }
+.color-setting select { border-radius: 7px; border: 1px solid #55708b; background: #20354a; color: white; padding: 8px; font: inherit; font-size: 12px; }
+@media (max-width: 700px) {
+  .tradeoff-lab { padding: 62px 0 68px; }
+  .tradeoff-graphic { padding: 12px 8px; }
+  #tradeoff-chart { min-height: 240px; }
+  .tradeoff-figure-head { padding: 4px 10px; }
+  .tradeoff-legend { padding: 0 10px; }
+  .tradeoff-lead { font-size: .95rem; }
+}

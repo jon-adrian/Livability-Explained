@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Where Would You Thrive? — Prototype</title>
+  <title>Where Would You Thrive? </title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="map.css" />
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
@@ -14,10 +14,9 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- 1. Intro: normal page content, no scrollytelling -->
   <header class="intro">
     <div class="content-width">
-      <p class="eyebrow">DSC 106 · Final project in progress</p>
+      <p class="eyebrow">DSC 106 · Where is the best place to live?</p>
       <h1>Where Would You <em>Thrive?</em></h1>
       <p class="intro-description">
         A city's livability depends on what matters most to you.
@@ -27,10 +26,8 @@
     </div>
   </header>
 
-  <!-- 2. Only this section uses Scrollama -->
   <section id="scrolly" class="content-width" aria-label="Explore what makes a city livable">
     <div id="story" class="story">
-      <!-- New narrative steps: introduce livability before discussing tradeoffs. -->
       <article class="step is-active narrative-step" data-step="0">
         <div class="step-card">
           <p class="step-number">01 / 08 · THE BIG QUESTION</p>
@@ -159,7 +156,6 @@
         </div>
         <p id="narrative-bottom" class="narrative-bottom">There isn't one definition of a livable city.</p>
       </div>
-      <!-- Existing histogram sections remain unchanged. -->
       <div class="viz-container">
         <svg id="demo-viz" viewBox="0 0 600 370" role="img" aria-label="Illustrative points showing which story step is active"></svg>
         <span class="viz-note" id="demo-note">Illustrative markers — not geographic data</span>
@@ -182,7 +178,6 @@
     </aside>
   </section>
 
-  <!-- 3. Final interactive city explorer: OUTSIDE #scrolly -->
   <section id="explorer" class="playground" aria-labelledby="explorer-heading">
     <div class="content-width">
       <p class="eyebrow">Explore the data</p>
@@ -251,6 +246,24 @@
       </div>
       <div class="map-shell" aria-label="Interactive map of U.S. cities">
         <div class="map-topline"><div><span class="map-eyebrow">UNITED STATES</span><div class="map-title">City explorer</div></div><div class="map-actions"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="reset" class="reset">Reset view</button></div></div>
+        <form id="city-search-form" class="city-search" autocomplete="off" role="search">
+          <label for="city-search-input">Find a city</label>
+          <div class="city-search-row">
+            <input type="search" id="city-search-input" list="city-search-options" placeholder="e.g., San Diego, California" aria-describedby="city-search-status" />
+            <datalist id="city-search-options"></datalist>
+            <button type="submit">Find city</button>
+            <button type="button" id="city-search-clear" hidden>Clear</button>
+          </div>
+          <p id="city-search-status" role="status" aria-live="polite">Search the cities in our dataset to view their metrics and locate them on the map.</p>
+        </form>
+        <section id="city-search-result" class="city-search-result" aria-live="polite" hidden>
+          <div class="city-search-result-head">
+            <div><span class="map-eyebrow">CITY DETAILS</span><h3 id="city-search-name"></h3></div>
+            <button type="button" id="city-search-close" aria-label="Close city details">×</button>
+          </div>
+          <div class="city-search-metrics" id="city-search-metrics"></div>
+          <p id="city-search-note"></p>
+        </section>
         <div id="map-wrapper">
           <svg id="map" aria-label="Map of cities in the United States"></svg>
           <div id="tooltip" role="status" hidden></div>
@@ -263,7 +276,6 @@
     </div>
   </section>
 
-  <!-- Closing narrative after the interactive map (not sticky). -->
   <section class="conclusion" aria-labelledby="conclusion-heading">
     <div class="content-width conclusion-content">
       <p class="eyebrow">THE TAKEAWAY</p>
@@ -275,13 +287,5 @@
     </div>
   </section>
 
-  <!-- The prototype rubric requests four sentences for each question. -->
-  <footer class="prototype-writeup content-width">
-    <h2>Initial prototype writeup</h2>
-    <h3>What have we done so far?</h3>
-    <p>We created a working structure for an interactive explanation of city livability. Our page includes an introduction, a three-step scrollytelling section, and a future exploration area. The scrollytelling uses Scrollama to detect which explanation is active. A D3 placeholder changes in response to scrolling, and the final section includes a separate interactive city map with metric toggles and hover details.</p>
-    <h3>What will be the most challenging to design, and why?</h3>
-    <p>One challenge will be combining the three livability metrics into a clear comparison without hiding important differences. We also need to decide how to normalize data that comes from different sources and uses different units. Keeping the map responsive as users scroll and adjust their preferences may require careful coordination of state. Finally, we need to explain the limitations of the ranking so that visitors do not interpret it as an objective judgment about cities.</p>
-  </footer>
 </body>
 </html>

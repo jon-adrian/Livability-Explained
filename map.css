@@ -1,75 +1,639 @@
 
-/* Isolated styling for the final city map; no global header/main/button rules. */
-#explorer .controls{background:#142132;border:1px solid #293e52;border-radius:15px 15px 0 0;padding:20px 24px 16px;color:#e6edf5}
-#explorer .controls-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#explorer .map-eyebrow{color:#91a7bd;font-size:10px;font-weight:800;letter-spacing:.16em}
-#explorer #status{font-size:12px;color:#8ccdb4}
-#explorer .toggle-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:17px}
-#explorer .toggle{display:flex;gap:12px;align-items:center;cursor:pointer;flex:1;min-width:195px;background:#1b2c40;border:1px solid #33465d;border-radius:10px;padding:13px 14px;font-size:14px;font-weight:650;transition:.2s}
-#explorer .toggle:has(input:not(:checked)){opacity:.55}
-#explorer .toggle input{accent-color:#7fd6b2;width:16px;height:16px}
-#explorer .toggle small{display:block;color:#91a3b8;font-size:11px;font-weight:450;margin-top:3px}
-#explorer .swatch{width:12px;height:12px;border-radius:50%;flex-shrink:0}
-#explorer .swatch.temperature{background:#e5aa67}
-#explorer .swatch.housing{background:#8a9ae9}
-#explorer .swatch.population{background:#7fddb5}
-#explorer .legend-note{color:#a3b4c6;font-size:11px;margin-top:13px}
-#explorer .map-shell{background:#101d2c;border:1px solid #293e52;border-top:0;border-radius:0 0 15px 15px;overflow:hidden;color:#e6edf5}
-#explorer .map-topline{padding:19px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #233649}
-#explorer .map-title{font-size:19px;font-weight:750;letter-spacing:-.02em;margin-top:4px}
-#explorer .map-actions{display:flex;gap:7px}
-#explorer .map-actions button{font:inherit;cursor:pointer;background:#213448;color:#ddebf8;border:1px solid #435a72;border-radius:8px;padding:7px 12px;font-size:15px}
-#explorer .map-actions button:hover{background:#30485f}
-#explorer .map-actions .reset{font-size:12px}
-#map-wrapper{height:min(65vw,650px);min-height:410px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 45% 50%,#1c3349 0%,#132437 64%,#0f1d2d 100%)}
-#map{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-#map:active{cursor:grabbing}
-#explorer .state{fill:#233f50;stroke:#456070;stroke-width:.6;vector-effect:non-scaling-stroke}
-#explorer .city{stroke:#101e30;stroke-width:1;vector-effect:non-scaling-stroke;fill-opacity:.8;cursor:pointer}
-#explorer .city.hovered{stroke:#fff;stroke-width:2.3;fill-opacity:1}
-#explorer .map-hint{position:absolute;bottom:16px;left:18px;color:#b7c7d6;font-size:11px;background:#0e1c2ddc;border:1px solid #34485d;border-radius:7px;padding:9px 12px;pointer-events:none}
-#tooltip{position:fixed;left:0;top:0;pointer-events:none;z-index:2147483647;background:#f9fcff;color:#162538;box-shadow:0 13px 36px #0007;border-radius:10px;padding:15px 17px;min-width:205px;max-width:260px;font-size:13px;line-height:1.5}
-#tooltip[hidden]{display:none!important}
-#tooltip .tt-head{font-size:15px;font-weight:800;margin-bottom:3px}
-#tooltip .tt-state{font-size:11px;color:#607086;margin-bottom:9px}
-#tooltip .tt-row{display:flex;justify-content:space-between;gap:20px;line-height:1.9}
-#tooltip .tt-row b{font-variant-numeric:tabular-nums}
-#tooltip .tt-empty{color:#7a8798;font-style:italic}
-#explorer #map-error{position:absolute;top:16px;left:20px;right:20px;background:#423044;color:#ffe0ea;padding:10px;border:1px solid #9e506a;border-radius:8px;font-size:13px}
-#explorer #map-error[hidden]{display:none}
-#explorer .map-footer{display:flex;justify-content:space-between;gap:15px;padding:14px 23px;border-top:1px solid #233649;color:#91a7bd;font-size:11px;flex-wrap:wrap}
-#explorer .method{color:#526477;font-size:12px;line-height:1.8;padding:18px 0 0;max-width:1100px}
-#explorer .method strong{color:#344b60}
-@media(max-width:700px){#explorer .controls{padding:15px}#explorer .toggle{min-width:100%}#explorer .map-topline{padding:15px}#explorer .map-actions{gap:5px}#explorer .map-actions button{padding:7px}#map-wrapper{min-height:350px}#explorer .map-hint{font-size:10px;bottom:10px;left:10px}}
+/* Isolated styling for the final city map. */
 
-/* Per-variable filter: minimum and/or maximum, each with its own checkbox + slider. */
-#explorer .map-var-filter {display:grid;grid-template-columns:1fr 1fr;gap:9px 22px;margin-top:12px;padding:14px;border:1px solid #435a72;border-radius:9px;background:#20354a;transition:opacity .2s;}
-#explorer .map-var-filter.is-off {opacity:.6;}
-#explorer .map-var-filter .bound {display:flex;flex-direction:column;gap:4px;min-width:0;}
-#explorer .map-var-filter .bound.full {grid-column:1/-1;}
-#explorer .map-var-filter label {font-size:12px;color:#ddebf8;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-#explorer .map-var-filter label strong {margin-left:auto;}
-#explorer .map-var-filter input[type=range] {width:100%;}
-#explorer .map-var-filter p {grid-column:1/-1;margin:0;color:#a9dfc7;font-size:12px;}
-#explorer .temperature-map-filter input {accent-color:#e5aa67;}
-#explorer .housing-map-filter input {accent-color:#8a9ae9;}
-#explorer .population-map-filter input {accent-color:#aa92d9;}
-#explorer .temperature-map-filter {margin-top:17px;}
-@media(max-width:700px){#explorer .map-var-filter{grid-template-columns:1fr;}}
-
-/* How many cities match: the headline result of the explorer. */
-#explorer .match-summary {margin-top:14px;padding:14px 16px;border-radius:10px;background:#0f2a24;border:1px solid #2f6b58;}
-#explorer #match-count {font-size:17px;color:#e6f6ef;}
-#explorer #match-count strong {font-size:24px;color:#8fe3c0;font-variant-numeric:tabular-nums;}
-#explorer #match-count span {font-size:12px;color:#9fbfb3;}
-#explorer #match-choices {font-size:12px;color:#b9d9cc;margin-top:4px;}
-#explorer #match-choices:empty {display:none;}
-
-/* Preset suggestions are opt-in and do not change saved choices automatically. */
-#explorer .preset-panel { margin-top: 17px; padding: 16px; background: #1b3045; border: 1px solid #3d536a; border-radius: 10px; }
-#explorer .preset-heading { color: #d4eaf8; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
-#explorer .preset-panel p { color: #b7cbdc; font-size: 12px; margin: 7px 0 11px; max-width: none; }
-#explorer .preset-buttons { display: flex; flex-wrap: wrap; gap: 9px; }
-#explorer .preset-buttons button { cursor: pointer; border: 1px solid #557793; border-radius: 8px; background: #284660; padding: 9px 12px; color: #f1f8fd; font: inherit; font-size: 12px; }
-#explorer .preset-buttons button:hover, #explorer .preset-buttons button:focus-visible { background: #38617f; }
-#explorer #preset-status { margin-bottom: 0; color: #9fdec5; }
+#explorer .controls {
+    background: #142132;
+    border: 1px solid #293e52;
+    border-radius: 15px 15px 0 0;
+    padding: 20px 24px 16px;
+    color: #e6edf5;
+  }
+  
+  #explorer .controls-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  #explorer .map-eyebrow {
+    color: #91a7bd;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .16em;
+  }
+  
+  #explorer #status {
+    font-size: 12px;
+    color: #8ccdb4;
+  }
+  
+  #explorer .toggle-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 17px;
+  }
+  
+  #explorer .toggle {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    flex: 1;
+    min-width: 195px;
+    background: #1b2c40;
+    border: 1px solid #33465d;
+    border-radius: 10px;
+    padding: 13px 14px;
+    font-size: 14px;
+    font-weight: 650;
+    transition: .2s;
+  }
+  
+  #explorer .toggle:has(input:not(:checked)) {
+    opacity: .55;
+  }
+  
+  #explorer .toggle input {
+    accent-color: #7fd6b2;
+    width: 16px;
+    height: 16px;
+  }
+  
+  #explorer .toggle small {
+    display: block;
+    color: #91a3b8;
+    font-size: 11px;
+    font-weight: 450;
+    margin-top: 3px;
+  }
+  
+  #explorer .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  
+  #explorer .swatch.temperature {
+    background: #e5aa67;
+  }
+  
+  #explorer .swatch.housing {
+    background: #8a9ae9;
+  }
+  
+  #explorer .swatch.population {
+    background: #7fddb5;
+  }
+  
+  #explorer .legend-note {
+    color: #a3b4c6;
+    font-size: 11px;
+    margin-top: 13px;
+  }
+  
+  /* Map shell */
+  
+  #explorer .map-shell {
+    background: #101d2c;
+    border: 1px solid #293e52;
+    border-top: 0;
+    border-radius: 0 0 15px 15px;
+    overflow: hidden;
+    color: #e6edf5;
+  }
+  
+  #explorer .map-topline {
+    padding: 19px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #233649;
+  }
+  
+  #explorer .map-title {
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: -.02em;
+    margin-top: 4px;
+  }
+  
+  #explorer .map-actions {
+    display: flex;
+    gap: 7px;
+  }
+  
+  #explorer .map-actions button {
+    font: inherit;
+    cursor: pointer;
+    background: #213448;
+    color: #ddebf8;
+    border: 1px solid #435a72;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 15px;
+  }
+  
+  #explorer .map-actions button:hover {
+    background: #30485f;
+  }
+  
+  #explorer .map-actions .reset {
+    font-size: 12px;
+  }
+  
+  /* Map drawing */
+  
+  #map-wrapper {
+    height: min(65vw, 650px);
+    min-height: 410px;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(
+      ellipse at 45% 50%,
+      #1c3349 0%,
+      #132437 64%,
+      #0f1d2d 100%
+    );
+  }
+  
+  #map {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
+  
+  #map:active {
+    cursor: grabbing;
+  }
+  
+  #explorer .state {
+    fill: #233f50;
+    stroke: #456070;
+    stroke-width: .6;
+    vector-effect: non-scaling-stroke;
+  }
+  
+  #explorer .city {
+    stroke: #101e30;
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+    fill-opacity: .8;
+    cursor: pointer;
+  }
+  
+  #explorer .city.hovered {
+    stroke: #fff;
+    stroke-width: 2.3;
+    fill-opacity: 1;
+  }
+  
+  #explorer .map-hint {
+    position: absolute;
+    bottom: 16px;
+    left: 18px;
+    color: #b7c7d6;
+    font-size: 11px;
+    background: #0e1c2ddc;
+    border: 1px solid #34485d;
+    border-radius: 7px;
+    padding: 9px 12px;
+    pointer-events: none;
+  }
+  
+  /* Hover tooltip */
+  
+  #tooltip {
+    position: fixed;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    z-index: 2147483647;
+    background: #f9fcff;
+    color: #162538;
+    box-shadow: 0 13px 36px #0007;
+    border-radius: 10px;
+    padding: 15px 17px;
+    min-width: 205px;
+    max-width: 260px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  
+  #tooltip[hidden] {
+    display: none !important;
+  }
+  
+  #tooltip .tt-head {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+  
+  #tooltip .tt-state {
+    font-size: 11px;
+    color: #607086;
+    margin-bottom: 9px;
+  }
+  
+  #tooltip .tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    line-height: 1.9;
+  }
+  
+  #tooltip .tt-row b {
+    font-variant-numeric: tabular-nums;
+  }
+  
+  #tooltip .tt-empty {
+    color: #7a8798;
+    font-style: italic;
+  }
+  
+  #explorer #map-error {
+    position: absolute;
+    top: 16px;
+    left: 20px;
+    right: 20px;
+    background: #423044;
+    color: #ffe0ea;
+    padding: 10px;
+    border: 1px solid #9e506a;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  
+  #explorer #map-error[hidden] {
+    display: none;
+  }
+  
+  #explorer .map-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 23px;
+    border-top: 1px solid #233649;
+    color: #91a7bd;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  
+  #explorer .method {
+    color: #526477;
+    font-size: 12px;
+    line-height: 1.8;
+    padding: 18px 0 0;
+    max-width: 1100px;
+  }
+  
+  #explorer .method strong {
+    color: #344b60;
+  }
+  
+  /* Metric filter controls */
+  
+  #explorer .map-var-filter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px 22px;
+    margin-top: 12px;
+    padding: 14px;
+    border: 1px solid #435a72;
+    border-radius: 9px;
+    background: #20354a;
+    transition: opacity .2s;
+  }
+  
+  #explorer .map-var-filter.is-off {
+    opacity: .6;
+  }
+  
+  #explorer .map-var-filter .bound {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  
+  #explorer .map-var-filter .bound.full {
+    grid-column: 1 / -1;
+  }
+  
+  #explorer .map-var-filter label {
+    font-size: 12px;
+    color: #ddebf8;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  
+  #explorer .map-var-filter label strong {
+    margin-left: auto;
+  }
+  
+  #explorer .map-var-filter input[type=range] {
+    width: 100%;
+  }
+  
+  #explorer .map-var-filter p {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: #a9dfc7;
+    font-size: 12px;
+  }
+  
+  #explorer .temperature-map-filter input {
+    accent-color: #e5aa67;
+  }
+  
+  #explorer .housing-map-filter input {
+    accent-color: #8a9ae9;
+  }
+  
+  #explorer .population-map-filter input {
+    accent-color: #aa92d9;
+  }
+  
+  #explorer .temperature-map-filter {
+    margin-top: 17px;
+  }
+  
+  /* Matching cities summary */
+  
+  #explorer .match-summary {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #0f2a24;
+    border: 1px solid #2f6b58;
+  }
+  
+  #explorer #match-count {
+    font-size: 17px;
+    color: #e6f6ef;
+  }
+  
+  #explorer #match-count strong {
+    font-size: 24px;
+    color: #8fe3c0;
+    font-variant-numeric: tabular-nums;
+  }
+  
+  #explorer #match-count span {
+    font-size: 12px;
+    color: #9fbfb3;
+  }
+  
+  #explorer #match-choices {
+    font-size: 12px;
+    color: #b9d9cc;
+    margin-top: 4px;
+  }
+  
+  #explorer #match-choices:empty {
+    display: none;
+  }
+  
+  /* Preset buttons */
+  
+  #explorer .preset-panel {
+    margin-top: 17px;
+    padding: 16px;
+    background: #1b3045;
+    border: 1px solid #3d536a;
+    border-radius: 10px;
+  }
+  
+  #explorer .preset-heading {
+    color: #d4eaf8;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .1em;
+  }
+  
+  #explorer .preset-panel p {
+    color: #b7cbdc;
+    font-size: 12px;
+    margin: 7px 0 11px;
+    max-width: none;
+  }
+  
+  #explorer .preset-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  
+  #explorer .preset-buttons button {
+    cursor: pointer;
+    border: 1px solid #557793;
+    border-radius: 8px;
+    background: #284660;
+    padding: 9px 12px;
+    color: #f1f8fd;
+    font: inherit;
+    font-size: 12px;
+  }
+  
+  #explorer .preset-buttons button:hover,
+  #explorer .preset-buttons button:focus-visible {
+    background: #38617f;
+  }
+  
+  #explorer #preset-status {
+    margin-bottom: 0;
+    color: #9fdec5;
+  }
+  
+  /* NEW: City search */
+  
+  #explorer .city-search {
+    padding: 16px 24px;
+    border-bottom: 1px solid #233649;
+    background: #16273a;
+  }
+  
+  #explorer .city-search label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  
+  #explorer .city-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  #explorer #city-search-input {
+    flex: 1 1 230px;
+    min-width: 0;
+    border: 1px solid #526a81;
+    border-radius: 8px;
+    background: #eff6fc;
+    color: #172639;
+    font: inherit;
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  
+  #explorer .city-search-row button {
+    border-radius: 8px;
+    border: 1px solid #5a83a2;
+    background: #315775;
+    color: white;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 14px;
+    cursor: pointer;
+  }
+  
+  #explorer .city-search-row button:hover,
+  #explorer .city-search-row button:focus-visible {
+    background: #426c8c;
+  }
+  
+  #explorer #city-search-status {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #b7cadc;
+  }
+  
+  /* NEW: City details panel */
+  
+  #explorer .city-search-result {
+    margin: 15px 24px;
+    padding: 16px;
+    border: 1px solid #4a6b84;
+    border-radius: 12px;
+    background: #1b3045;
+  }
+  
+  #explorer .city-search-result[hidden] {
+    display: none;
+  }
+  
+  #explorer .city-search-result-head {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: start;
+  }
+  
+  #explorer .city-search-result h3 {
+    margin: 5px 0 12px;
+    font-size: 19px;
+    color: #f2f8fd;
+  }
+  
+  #explorer #city-search-close {
+    background: none;
+    color: #c9dfec;
+    border: 0;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 5px;
+  }
+  
+  #explorer .city-search-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  
+  #explorer .city-search-metric {
+    padding: 12px;
+    border-radius: 9px;
+    background: #243f57;
+  }
+  
+  #explorer .city-search-metric span {
+    display: block;
+    font-size: 11px;
+    color: #b5cfe1;
+  }
+  
+  #explorer .city-search-metric strong {
+    display: block;
+    margin-top: 5px;
+    font-size: 17px;
+    color: white;
+    overflow-wrap: anywhere;
+  }
+  
+  #explorer #city-search-note {
+    margin: 11px 0 0;
+    color: #b8cfdf;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  
+  /* NEW: Selected city highlight */
+  
+  #explorer .city.search-selected {
+    stroke: #fff8b2;
+    stroke-width: 3.5;
+    fill-opacity: 1;
+  }
+  
+  /* Mobile */
+  
+  @media (max-width: 700px) {
+    #explorer .controls {
+      padding: 15px;
+    }
+  
+    #explorer .toggle {
+      min-width: 100%;
+    }
+  
+    #explorer .map-topline {
+      padding: 15px;
+    }
+  
+    #explorer .map-actions {
+      gap: 5px;
+    }
+  
+    #explorer .map-actions button {
+      padding: 7px;
+    }
+  
+    #map-wrapper {
+      min-height: 350px;
+    }
+  
+    #explorer .map-hint {
+      font-size: 10px;
+      bottom: 10px;
+      left: 10px;
+    }
+  
+    #explorer .map-var-filter {
+      grid-template-columns: 1fr;
+    }
+  
+    #explorer .city-search {
+      padding: 14px 15px;
+    }
+  
+    #explorer .city-search-result {
+      margin: 12px 15px;
+    }
+  
+    #explorer .city-search-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+  

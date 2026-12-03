@@ -74,3 +74,14 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 #housing-hist {width:100%;height:calc(100% - 42px);display:block;}
 .housing-hist-note {font-size:.75rem; color:#66768a; margin:0; text-align:center;}
 #housing-hist-panel[hidden] {display:none;}
+
+/* Population-range story step and histogram */
+.population-filter-story { margin-top:22px; padding:16px; background:#eeeaf5; border-radius:12px; }
+.population-filter-story label {display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.9rem;font-weight:600;gap:8px;margin-top:8px;}
+.population-filter-story input[type=range] {width:100%;accent-color:#8265b0;cursor:pointer;margin:10px 0 6px;}
+.population-filter-story p {font-size:.82rem;margin:8px 0 12px;}
+.population-filter-story button {border:1px solid #bdafd3;background:white;border-radius:7px;padding:7px 10px;cursor:pointer;color:#5a4185;}
+#population-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
+#population-hist {width:100%;height:calc(100% - 42px);display:block;}
+.population-hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
+#population-hist-panel[hidden]{display:none;}

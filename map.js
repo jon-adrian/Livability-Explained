@@ -16,6 +16,12 @@ const citiesLayer = mapRoot.append('g');
 let width = 1100, height = 600, projection, path, cities = [], zoom, currentTransform = d3.zoomIdentity;
 let allData = [], coordinatesFrom = '';
 const housingPrefs = window.livabilityPreferences || (window.livabilityPreferences = {housingMax:3800000,housingEnabled:false});
+Object.assign(housingPrefs, {populationMin:housingPrefs.populationMin ?? 0, populationMax:housingPrefs.populationMax ?? 100, populationEnabled:housingPrefs.populationEnabled ?? false});
+const popBounds=[35012,8584629];
+const popFromSlider = v => Math.round(Math.exp(Math.log(popBounds[0]) + (+v / 100) * Math.log(popBounds[1] / popBounds[0])));
+const passesPopulation = city => !housingPrefs.populationEnabled || (valid(city.population) && +city.population >= popFromSlider(housingPrefs.populationMin) && +city.population <= popFromSlider(housingPrefs.populationMax));
+const passesFilters = city => passesHousing(city) && passesPopulation(city);
+const popMinMap = $('#population-min-map'), popMaxMap = $('#population-max-map'), popEnabledMap = $('#population-filter-enabled');
 const housingEnabledInput = $('#housing-filter-enabled');
 const housingMaxInput = $('#housing-max-map');
 const housingMapLabel = $('#housing-map-label');
@@ -27,15 +33,39 @@ function updateHousingMapFilter() {
   housingEnabledInput.checked = housingPrefs.housingEnabled;
   housingMaxInput.value = housingPrefs.housingMax;
   housingMapLabel.textContent = housingPrefs.housingEnabled ? formatMoney(housingPrefs.housingMax) : 'All prices';
-  const matching = allData.filter(passesHousing).length;
-  housingMatchCount.textContent = `${formatNumber(matching)} of ${formatNumber(allData.length)} cities match · ${formatNumber(cities.filter(passesHousing).length)} located on map`;
+  const matching = allData.filter(passesFilters).length;
+  housingMatchCount.textContent = `${formatNumber(matching)} of ${formatNumber(allData.length)} cities pass both filters · ${formatNumber(cities.filter(passesFilters).length)} located on map`;
   if (citiesLayer) {
     citiesLayer.selectAll('.city')
-      .attr('opacity',d=>passesHousing(d)?0.88:0.10)
-      .style('pointer-events',d=>passesHousing(d)?'auto':'none');
+      .attr('opacity',d=>passesFilters(d)?0.88:0.10)
+      .style('pointer-events',d=>passesFilters(d)?'auto':'none');
     clearCityHover();
   }
 }
+function updatePopulationMapFilter() {
+  popEnabledMap.checked = housingPrefs.populationEnabled;
+  popMinMap.value = housingPrefs.populationMin;
+  popMaxMap.value = housingPrefs.populationMax;
+  $('#population-map-min-label').textContent = housingPrefs.populationEnabled && housingPrefs.populationMin > 0 ? formatNumber(popFromSlider(housingPrefs.populationMin)) : 'No minimum';
+  $('#population-map-max-label').textContent = housingPrefs.populationEnabled && housingPrefs.populationMax < 100 ? formatNumber(popFromSlider(housingPrefs.populationMax)) : 'No maximum';
+  $('#population-match-count').textContent = `${formatNumber(allData.filter(passesPopulation).length)} cities meet the population preference`;
+}
+function publishFilters() {
+  window.dispatchEvent(new CustomEvent('livability:filters-changed', {detail:{...housingPrefs}}));
+}
+function changePopulationRange(field, value) {
+  housingPrefs[field] = +value;
+  if (housingPrefs.populationMin > housingPrefs.populationMax) {
+    if (field === 'populationMin') housingPrefs.populationMax = housingPrefs.populationMin;
+    else housingPrefs.populationMin = housingPrefs.populationMax;
+  }
+  housingPrefs.populationEnabled = true;
+  publishFilters();
+}
+popEnabledMap.addEventListener('change', e => { housingPrefs.populationEnabled=e.target.checked; publishFilters(); });
+popMinMap.addEventListener('input', e => changePopulationRange('populationMin', e.target.value));
+popMaxMap.addEventListener('input', e => changePopulationRange('populationMax', e.target.value));
+window.addEventListener('livability:filters-changed', updatePopulationMapFilter);
 function publishHousingFilter() {
   window.dispatchEvent(new CustomEvent('livability:filters-changed',{detail:{...housingPrefs}}));
 }
@@ -202,7 +232,7 @@ function findNearbyCity(event) {
   let minDistanceSquared = threshold * threshold;
   let nearest = null;
   for (const city of plottedCities) {
-    if (!passesHousing(city)) continue;
+    if (!passesFilters(city)) continue;
     const dx = mouseX - city.projected[0];
     const dy = mouseY - city.projected[1];
     const distanceSquared = dx * dx + dy * dy;
@@ -237,6 +267,7 @@ function zoomRadius(d) {
 function updateDots() {
   citiesLayer.selectAll('.city').attr('r', zoomRadius).attr('fill',colorFor);
   updateHousingMapFilter();
+  updatePopulationMapFilter();
   const primary = ['temperature','housing','population'].find(m => selected.has(m));
   $('#legend').textContent = primary ? `Color: ${metricInfo[primary].label.toLowerCase()} · size: ${selected.has('population') ? 'population' : 'constant'}` : 'Select a metric to display tooltips';
   hideTooltip();
@@ -297,6 +328,7 @@ async function init() {
     combineData(coords);
     drawMap(us);
     updateHousingMapFilter();
+    updatePopulationMapFilter();
   } catch (err) {
     console.error(err);
     $('#status').textContent = 'Unable to load map';

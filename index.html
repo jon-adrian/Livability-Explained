@@ -55,9 +55,16 @@
       <article class="step" data-step="2">
         <div class="step-card">
           <p class="step-number">03 / 03</p>
-          <h2>Population density</h2>
-          <p>Some people prefer bustling cities; others prefer space and quiet. This step will eventually explain the population density metric.</p>
-          <p class="future-feature">Slider coming later</p>
+          <h2>City population</h2>
+          <p>Some people prefer bustling cities; others prefer space and quiet. Use the sliders to explore how cities differ in total population. Smaller populations are not necessarily less dense: this dataset measures residents, not people per square mile.</p>
+          <div class="population-filter-story">
+            <label for="population-min-story">Minimum city population <strong id="population-min-label">No minimum</strong></label>
+            <input id="population-min-story" type="range" min="0" max="100" step="1" value="0" />
+            <label for="population-max-story">Maximum city population <strong id="population-max-label">No maximum</strong></label>
+            <input id="population-max-story" type="range" min="0" max="100" step="1" value="100" />
+            <p id="population-story-count" aria-live="polite">Loading population distribution…</p>
+            <button type="button" id="population-clear-story">Clear population range</button>
+          </div>
         </div>
       </article>
     </div>
@@ -77,6 +84,10 @@
       <div id="housing-hist-panel" hidden>
         <svg id="housing-hist" role="img" aria-label="Histogram of Zillow Home Value Index across cities"></svg>
         <p class="housing-hist-note">Each bar represents a home-value range across the 1,307 cities. The dotted line marks your maximum.</p>
+      </div>
+      <div id="population-hist-panel" hidden>
+        <svg id="population-hist" role="img" aria-label="Histogram of city populations"></svg>
+        <p class="population-hist-note">2025 Census population estimates · Logarithmic scale · Dashed lines mark your range.</p>
       </div>
     </aside>
   </section>
@@ -100,6 +111,14 @@
           <input type="range" id="housing-max-map" min="60000" max="3800000" step="10000" value="3800000" />
           <p id="housing-match-count" aria-live="polite">Loading filter results…</p>
         </div>
+        <div class="population-map-filter">
+          <label><input type="checkbox" id="population-filter-enabled"> Apply population range</label>
+          <label for="population-min-map">Minimum <strong id="population-map-min-label">No minimum</strong></label>
+          <input type="range" id="population-min-map" min="0" max="100" step="1" value="0" />
+          <label for="population-max-map">Maximum <strong id="population-map-max-label">No maximum</strong></label>
+          <input type="range" id="population-max-map" min="0" max="100" step="1" value="100" />
+          <p id="population-match-count" aria-live="polite">Loading population filter…</p>
+        </div>
         <div class="legend-note">Enable any combination. Hover tooltips include the city and the selected metrics. Dot color follows the first enabled metric (temperature, then housing, then population).</div>
       </div>
       <div class="map-shell" aria-label="Interactive map of U.S. cities">
@@ -112,7 +131,7 @@
         </div>
         <div class="map-footer"><span id="map-count">Matching city locations…</span><span id="legend"></span></div>
       </div>
-      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. The housing cutoff filters city eligibility independently from the metric-display checkboxes. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
+      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. Housing and population ranges jointly filter city eligibility, independently from the metric-display checkboxes. Population is city population, not population density. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
     </div>
   </section>
 

@@ -1,168 +1,92 @@
-
-/* Standalone D3 city map. Compatible with your later Scrollama story/map setup. */
+/* Standalone D3 city map. Filter state is shared with the story through livability.js. */
 const $ = (s) => document.querySelector(s);
+const L = window.Livability;
 const formatNumber = d3.format(',');
 const formatMoney = d3.format('$,.0f');
-const selected = new Set(['temperature', 'housing', 'population']);
 const metricInfo = {
-  temperature: { label: 'Temperature', unit: '°C', colors: ['#70b8d4', '#d5cb8f', '#e18f65'] },
-  housing: { label: 'Home value', unit: 'USD', colors: ['#7ad8bb', '#8f9ae3', '#f3a4bc'] },
-  population: { label: 'Population', unit: 'people', colors: ['#73b4c7', '#8ddac0', '#e9bf83'] }
+  weather: { label: 'Good-weather days', colors: ['#70b8d4', '#d5cb8f', '#e18f65'] },
+  housing: { label: 'Home value', colors: ['#7ad8bb', '#8f9ae3', '#f3a4bc'] },
+  population: { label: 'Population', colors: ['#73b4c7', '#8ddac0', '#e9bf83'] }
 };
+// A metric is "selected" (checked) when it is considered in the filter.
+const selected = { has: k => L.prefs[k].considered };
 const wrapper = $('#map-wrapper'), svg = d3.select('#map'), tooltip = d3.select('#tooltip');
 const mapRoot = svg.append('g');
 const statesLayer = mapRoot.append('g');
 const citiesLayer = mapRoot.append('g');
 let width = 1100, height = 600, projection, path, cities = [], zoom, currentTransform = d3.zoomIdentity;
 let allData = [], coordinatesFrom = '';
-const housingPrefs = window.livabilityPreferences || (window.livabilityPreferences = {housingMax:3800000,housingEnabled:false});
-Object.assign(housingPrefs, {populationMin:housingPrefs.populationMin ?? 0, populationMax:housingPrefs.populationMax ?? 100, populationEnabled:housingPrefs.populationEnabled ?? false});
-Object.assign(housingPrefs, {
-  temperatureMin: housingPrefs.temperatureMin ?? -2,
-  temperatureMax: housingPrefs.temperatureMax ?? 24,
-  temperatureEnabled: housingPrefs.temperatureEnabled ?? false,
-  temperatureUnit: housingPrefs.temperatureUnit ?? 'C'
-});
-const passesTemperature = city => !housingPrefs.temperatureEnabled ||
-  (valid(city.temperature) && +city.temperature >= housingPrefs.temperatureMin && +city.temperature <= housingPrefs.temperatureMax);
-const tempMinMap = $('#temperature-min-map'), tempMaxMap = $('#temperature-max-map'), tempEnabledMap = $('#temperature-filter-enabled');
-const popBounds=[35012,8584629];
-const popFromSlider = v => Math.round(Math.exp(Math.log(popBounds[0]) + (+v / 100) * Math.log(popBounds[1] / popBounds[0])));
-const passesPopulation = city => !housingPrefs.populationEnabled || (valid(city.population) && +city.population >= popFromSlider(housingPrefs.populationMin) && +city.population <= popFromSlider(housingPrefs.populationMax));
-const passesFilters = city => passesHousing(city) && passesPopulation(city) && passesTemperature(city);
-const popMinMap = $('#population-min-map'), popMaxMap = $('#population-max-map'), popEnabledMap = $('#population-filter-enabled');
-const tempToDisplayMap = c => housingPrefs.temperatureUnit === 'F' ? c * 9 / 5 + 32 : c;
-const tempFromDisplayMap = v => housingPrefs.temperatureUnit === 'F' ? (v - 32) * 5 / 9 : v;
-const tempLabelMap = c => `${tempToDisplayMap(c).toFixed(1)} °${housingPrefs.temperatureUnit}`;
-function configureMapTemperatureSlider(slider, celsiusValue) {
-  slider.min = tempToDisplayMap(-2).toFixed(1);
-  slider.max = tempToDisplayMap(24).toFixed(1);
-  slider.step = housingPrefs.temperatureUnit === 'F' ? '0.9' : '0.5';
-  slider.value = tempToDisplayMap(celsiusValue).toFixed(1);
+const passesFilters = city => L.passesAll(city);
+
+/* ---------- Filter controls: metric checkboxes + min/max per variable ---------- */
+function boundLabel(k, bound) {
+  const p = L.prefs[k];
+  return p[bound + 'On'] ? L.VARS[k].format(p[bound]) : 'Off';
 }
-$('#temperature-unit-map').addEventListener('change', e => {
-  housingPrefs.temperatureUnit = e.target.value;
-  publishFilters();
-});
-function updateTemperatureMapFilter() {
-  tempEnabledMap.checked = housingPrefs.temperatureEnabled;
-  $('#temperature-unit-map').value = housingPrefs.temperatureUnit;
-  configureMapTemperatureSlider(tempMinMap, housingPrefs.temperatureMin);
-  configureMapTemperatureSlider(tempMaxMap, housingPrefs.temperatureMax);
-  $('#temperature-map-min-label').textContent = housingPrefs.temperatureEnabled && housingPrefs.temperatureMin > -2
-    ? tempLabelMap(housingPrefs.temperatureMin) : 'No minimum';
-  $('#temperature-map-max-label').textContent = housingPrefs.temperatureEnabled && housingPrefs.temperatureMax < 24
-    ? tempLabelMap(housingPrefs.temperatureMax) : 'No maximum';
-  $('#temperature-match-count').textContent = `${formatNumber(allData.filter(passesTemperature).length)} city rows meet the annual-temperature preference`;
-}
-function changeTemperatureRange(field, value) {
-  housingPrefs[field] = Math.round(tempFromDisplayMap(Number(value)) * 2) / 2;
-  if (housingPrefs.temperatureMin > housingPrefs.temperatureMax) {
-    if (field === 'temperatureMin') housingPrefs.temperatureMax = housingPrefs.temperatureMin;
-    else housingPrefs.temperatureMin = housingPrefs.temperatureMax;
-  }
-  housingPrefs.temperatureEnabled = true;
-  publishFilters();
-}
-tempEnabledMap.addEventListener('change', e => { housingPrefs.temperatureEnabled = e.target.checked; publishFilters(); });
-tempMinMap.addEventListener('input', e => changeTemperatureRange('temperatureMin', e.target.value));
-tempMaxMap.addEventListener('input', e => changeTemperatureRange('temperatureMax', e.target.value));
-window.addEventListener('livability:filters-changed', updateTemperatureMapFilter);
-const housingEnabledInput = $('#housing-filter-enabled');
-const housingMaxInput = $('#housing-max-map');
-const housingMapLabel = $('#housing-map-label');
-const housingMatchCount = $('#housing-match-count');
-function passesHousing(city) {
-  return !housingPrefs.housingEnabled || (valid(city.housing) && +city.housing <= housingPrefs.housingMax);
-}
-function updateHousingMapFilter() {
-  housingEnabledInput.checked = housingPrefs.housingEnabled;
-  housingMaxInput.value = housingPrefs.housingMax;
-  housingMapLabel.textContent = housingPrefs.housingEnabled ? formatMoney(housingPrefs.housingMax) : 'All prices';
+function updateFilterControls() {
+  if (!allData.length) return;
+  const prefs = L.prefs;
+  document.querySelectorAll('[name=metric]').forEach(el => { el.checked = prefs[el.value].considered; });
+  $('#ideal-temp-map').value = prefs.idealTemp;
+  $('#ideal-temp-map-label').textContent = `${prefs.idealTemp} °F (±${L.TEMP_WINDOW} °F)`;
+  L.ORDER.forEach(k => {
+    const p = prefs[k];
+    for (const bound of ['min', 'max']) {
+      $(`#${k}-${bound}-on`).checked = p[bound + 'On'];
+      const fallback = L.stats[k].domain[bound === 'min' ? 0 : 1];
+      $(`#${k}-${bound}-map`).value = L.valueToSlider(k, Number.isFinite(p[bound]) ? p[bound] : fallback);
+      $(`#${k}-${bound}-label`).textContent = boundLabel(k, bound);
+    }
+    document.querySelector(`.map-var-filter[data-var=${k}]`).classList.toggle('is-off', !p.considered);
+    const n = allData.filter(d => L.passes(d, k)).length;
+    $(`#${k}-match-count`).textContent = p.considered
+      ? `${formatNumber(n)} cities meet this ${L.VARS[k].label.toLowerCase()} filter`
+      : `Not used in the filter. Check “${metricInfo[k].label}” above to include it.`;
+  });
   const matching = allData.filter(passesFilters).length;
-  housingMatchCount.textContent = `${formatNumber(matching)} of ${formatNumber(allData.length)} cities pass all enabled filters · ${formatNumber(cities.filter(passesFilters).length)} located on map`;
-  if (citiesLayer) {
-    citiesLayer.selectAll('.city')
-      .attr('opacity',d=>passesFilters(d)?0.88:0.10)
-      .style('pointer-events',d=>passesFilters(d)?'auto':'none');
-    clearCityHover();
+  const anyFilter = L.ORDER.some(L.hasBound);
+  $('#match-count').innerHTML = anyFilter
+    ? `<strong>${formatNumber(matching)}</strong> of ${formatNumber(allData.length)} cities match your filters` +
+      ` <span>· ${formatNumber(cities.filter(passesFilters).length)} located on the map</span>`
+    : `<strong>All ${formatNumber(allData.length)}</strong> cities shown <span>· no filters applied yet</span>`;
+  const choices = L.ORDER.map(L.choiceText).filter(Boolean);
+  $('#match-choices').textContent = choices.length ? `Your choices: ${choices.join(' · ')}` : '';
+  citiesLayer.selectAll('.city')
+    .attr('opacity', d => passesFilters(d) ? 0.88 : 0.10)
+    .style('pointer-events', d => passesFilters(d) ? 'auto' : 'none');
+  clearCityHover();
+}
+$('#ideal-temp-map').addEventListener('input', e => L.setIdealTemp(e.target.value));
+L.ORDER.forEach(k => {
+  for (const bound of ['min', 'max']) {
+    $(`#${k}-${bound}-on`).addEventListener('change', e => L.setBoundEnabled(k, bound, e.target.checked));
+    $(`#${k}-${bound}-map`).addEventListener('input', e => L.setBound(k, bound, L.sliderToValue(k, +e.target.value)));
   }
-}
-function updatePopulationMapFilter() {
-  popEnabledMap.checked = housingPrefs.populationEnabled;
-  popMinMap.value = housingPrefs.populationMin;
-  popMaxMap.value = housingPrefs.populationMax;
-  $('#population-map-min-label').textContent = housingPrefs.populationEnabled && housingPrefs.populationMin > 0 ? formatNumber(popFromSlider(housingPrefs.populationMin)) : 'No minimum';
-  $('#population-map-max-label').textContent = housingPrefs.populationEnabled && housingPrefs.populationMax < 100 ? formatNumber(popFromSlider(housingPrefs.populationMax)) : 'No maximum';
-  $('#population-match-count').textContent = `${formatNumber(allData.filter(passesPopulation).length)} cities meet the population preference`;
-}
-function publishFilters() {
-  window.dispatchEvent(new CustomEvent('livability:filters-changed', {detail:{...housingPrefs}}));
-}
-function changePopulationRange(field, value) {
-  housingPrefs[field] = +value;
-  if (housingPrefs.populationMin > housingPrefs.populationMax) {
-    if (field === 'populationMin') housingPrefs.populationMax = housingPrefs.populationMin;
-    else housingPrefs.populationMin = housingPrefs.populationMax;
-  }
-  housingPrefs.populationEnabled = true;
-  publishFilters();
-}
-popEnabledMap.addEventListener('change', e => { housingPrefs.populationEnabled=e.target.checked; publishFilters(); });
-popMinMap.addEventListener('input', e => changePopulationRange('populationMin', e.target.value));
-popMaxMap.addEventListener('input', e => changePopulationRange('populationMax', e.target.value));
-window.addEventListener('livability:filters-changed', updatePopulationMapFilter);
-function publishHousingFilter() {
-  window.dispatchEvent(new CustomEvent('livability:filters-changed',{detail:{...housingPrefs}}));
-}
-housingEnabledInput.addEventListener('change', e => {housingPrefs.housingEnabled=e.target.checked;publishHousingFilter();});
-housingMaxInput.addEventListener('input', e => {housingPrefs.housingMax=+e.target.value; housingPrefs.housingEnabled=true;publishHousingFilter();});
-window.addEventListener('livability:filters-changed',updateHousingMapFilter);
+});
+window.addEventListener('livability:filters-changed', () => { updateFilterControls(); updateDots(); });
 
 // User-invoked example presets; never overwrite preferences on page load.
 // Terciles are computed from the same 1,307 rows used by the histograms.
-function getTercile(metric, fraction) {
-  const sorted = allData.map(d => d[metric])
-    .filter(valid).map(Number).sort(d3.ascending);
-  return sorted.length ? d3.quantileSorted(sorted, fraction) : null;
-}
 function applyPreset(preset) {
   if (!allData.length) {
     $('#preset-status').textContent = 'The city data is still loading.';
     return;
   }
-  Object.assign(housingPrefs, {
-    housingEnabled: false,
-    populationEnabled: false,
-    temperatureEnabled: false,
-    housingMax: 3800000,
-    populationMin: 0,
-    populationMax: 100,
-    temperatureMin: -2,
-    temperatureMax: 24
-  });
+  L.clearAll();
+  const { prefs, stats, VARS } = L;
   let message = 'All filters cleared. You can choose your own preferences.';
   if (preset === 'low-housing') {
-    // Round down to the nearest allowed $10,000 slider increment.
-    housingPrefs.housingMax = Math.max(60000,
-      Math.floor(getTercile('housing', 1 / 3) / 10000) * 10000);
-    housingPrefs.housingEnabled = true;
-    message = `Example: maximum Zillow home value ${formatMoney(housingPrefs.housingMax)}.`;
+    Object.assign(prefs.housing, { considered: true, dir: 'max', maxOn: true, max: VARS.housing.round(stats.housing.q1) });
+    message = `Example: maximum Zillow home value ${formatMoney(prefs.housing.max)} (the lowest third of cities).`;
   } else if (preset === 'large-population') {
-    const threshold = getTercile('population', 2 / 3);
-    const sliderPosition = 100 * Math.log(threshold / popBounds[0]) /
-      Math.log(popBounds[1] / popBounds[0]);
-    housingPrefs.populationMin = Math.min(100, Math.max(0, Math.ceil(sliderPosition)));
-    housingPrefs.populationEnabled = true;
-    message = `Example: population at least ${formatNumber(popFromSlider(housingPrefs.populationMin))}.`;
-  } else if (preset === 'warm-temperature') {
-    housingPrefs.temperatureMin = Math.min(24, Math.max(-2,
-      Math.ceil(getTercile('temperature', 2 / 3) * 2) / 2));
-    housingPrefs.temperatureEnabled = true;
-    message = `Example: annual temperature at least ${tempLabelMap(housingPrefs.temperatureMin)}.`;
+    Object.assign(prefs.population, { considered: true, dir: 'min', minOn: true, min: VARS.population.round(stats.population.q2) });
+    message = `Example: population at least ${formatNumber(prefs.population.min)} (the largest third of cities).`;
+  } else if (preset === 'more-weather') {
+    Object.assign(prefs.weather, { considered: true, dir: 'min', minOn: true, min: Math.round(stats.weather.q2) });
+    message = `Example: at least ${prefs.weather.min} good-weather days near ${prefs.idealTemp} °F (the top third of cities).`;
   }
   $('#preset-status').textContent = message + ' Adjust any slider below to personalize it.';
-  publishFilters();
+  L.publish();
 }
 document.querySelectorAll('[data-preset]').forEach(button => {
   button.addEventListener('click', () => applyPreset(button.dataset.preset));
@@ -242,10 +166,12 @@ async function getCoordinates() {
 function combineData(coords) {
   const lookup = new Map(coords.filter(d => Number.isFinite(d.lat) && Number.isFinite(d.lon))
     .map(d => [cityKey(d.city, d.state), d]));
+  // Keep the shared row objects (not copies) so good-weather days update in place.
   cities = allData.flatMap(d => {
     const match = lookup.get(cityKey(d.city, d.state));
     if (!match) return [];
-    return [{ ...d, lat: match.lat, lon: match.lon }];
+    d.lat = match.lat; d.lon = match.lon;
+    return [d];
   });
   $('#status').textContent = `${formatNumber(cities.length)} of ${formatNumber(allData.length)} cities mapped`;
   $('#map-count').textContent = `${formatNumber(cities.length)} mapped / ${formatNumber(allData.length)} merged CSV cities · ${coordinatesFrom}`;
@@ -257,7 +183,7 @@ function extentFor(metric) {
 }
 function display(metric, value) {
   if (!valid(value)) return 'Not available';
-  if (metric === 'temperature') return tempLabelMap(+value);
+  if (metric === 'weather') return `${formatNumber(+value)} days`;
   if (metric === 'housing') return formatMoney(+value);
   return formatNumber(+value);
 }
@@ -266,7 +192,7 @@ function pointSize(d) {
   return 3.4;
 }
 function colorFor(d) {
-  const primary = ['temperature', 'housing', 'population'].find(m => selected.has(m));
+  const primary = L.ORDER.find(m => selected.has(m));
   if (!primary) return '#96a8ba';
   if (!valid(d[primary])) return '#66798b';
   let [lo, hi] = extentFor(primary);
@@ -287,8 +213,8 @@ function hideTooltip() {
 function setTooltip(d, event) {
   const escapeHtml = value => String(value ?? '')
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const rows = [...selected].map(metric =>
-    `<div class="tt-row"><span>${metricInfo[metric].label}</span>` +
+  const rows = L.ORDER.map(metric =>
+    `<div class="tt-row"><span>${metricInfo[metric].label}${metric === 'weather' ? ` <small>(${L.prefs.idealTemp} °F ±${L.TEMP_WINDOW})</small>` : ''}</span>` +
     `<b>${display(metric, d[metric])}</b></div>`
   ).join('');
   tooltip.html(
@@ -361,11 +287,8 @@ function zoomRadius(d) {
 
 function updateDots() {
   citiesLayer.selectAll('.city').attr('r', zoomRadius).attr('fill',colorFor);
-  updateHousingMapFilter();
-  updatePopulationMapFilter();
-  updateTemperatureMapFilter();
-  const primary = ['temperature','housing','population'].find(m => selected.has(m));
-  $('#legend').textContent = primary ? `Color: ${metricInfo[primary].label.toLowerCase()} · size: ${selected.has('population') ? 'population' : 'constant'}` : 'Select a metric to display tooltips';
+  const primary = L.ORDER.find(m => selected.has(m));
+  $('#legend').textContent = `Color: ${primary ? metricInfo[primary].label.toLowerCase() : 'none (check a metric)'} · size: ${selected.has('population') ? 'population' : 'constant'}`;
   hideTooltip();
 }
 function resize() {
@@ -381,7 +304,8 @@ function drawMap(us) {
   projection = d3.geoAlbersUsa().fitExtent([[26,20],[width-26,height-20]],features);
   path = d3.geoPath(projection);
   statesLayer.selectAll('path').data(features.features).join('path').attr('class','state').attr('d',path);
-  const plot = cities.map((d, index) => ({...d, rowId: index, projected:projection([d.lon,d.lat])})).filter(d => d.projected);
+  cities.forEach((d, index) => { d.rowId = index; d.projected = projection([d.lon, d.lat]); });
+  const plot = cities.filter(d => d.projected);
   plottedCities = plot;
   citiesLayer.selectAll('circle').data(plot, d => d.rowId).join('circle')
     .attr('class','city').attr('cx',d => d.projected[0]).attr('cy',d => d.projected[1]);
@@ -404,8 +328,7 @@ function drawMap(us) {
 }
 function setupControls() {
   document.querySelectorAll('[name=metric]').forEach(el => el.addEventListener('change', () => {
-    if (el.checked) selected.add(el.value); else selected.delete(el.value);
-    updateDots();
+    L.setConsidered(el.value, el.checked);
   }));
   $('#zoom-in').addEventListener('click', () => svg.transition().duration(220).call(zoom.scaleBy,1.6));
   $('#zoom-out').addEventListener('click', () => svg.transition().duration(220).call(zoom.scaleBy,1/1.6));
@@ -414,18 +337,16 @@ function setupControls() {
 async function init() {
   setupControls();
   try {
-    // Data contains ONLY the exact 1,307 rows in the user's merged CSV, plus temperatures from the state projections.
+    // Data contains ONLY the exact 1,307 rows in the merged CSV (loaded once by livability.js).
     const [rows,us,coords] = await Promise.all([
-      d3.csv('city_metrics.csv'),
+      L.ready,
       d3.json('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json'),
       getCoordinates()
     ]);
     allData = rows;
     combineData(coords);
     drawMap(us);
-    updateHousingMapFilter();
-    updatePopulationMapFilter();
-    updateTemperatureMapFilter();
+    updateFilterControls();
   } catch (err) {
     console.error(err);
     $('#status').textContent = 'Unable to load map';

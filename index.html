@@ -9,12 +9,9 @@
   <link rel="stylesheet" href="map.css" />
   <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
+  <script src="livability.js" defer></script>
   <script src="map.js" defer></script>
   <script type="module" src="main.js"></script>
-  <style>
-    #temperature-unit-story, #temperature-unit-map { padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 7px; font: inherit; max-width: 220px; }
-    #temperature-unit-map { color: #e6edf5; background: #20354a; border-color: #57708b; }
-  </style>
 </head>
 <body>
   <!-- 1. Intro: normal page content, no scrollytelling -->
@@ -36,7 +33,7 @@
       <!-- New narrative steps: introduce livability before discussing tradeoffs. -->
       <article class="step is-active narrative-step" data-step="0">
         <div class="step-card">
-          <p class="step-number">01 / 06 · THE BIG QUESTION</p>
+          <p class="step-number">01 / 08 · THE BIG QUESTION</p>
           <h2>What makes a city feel like home?</h2>
           <p>Think about a place where you could imagine building a life. Maybe you picture sunny afternoons, a home within reach, or streets that feel lively without being overwhelming.</p>
           <p>These details shape everyday life. But a city's livability isn't something we can capture with just one number.</p>
@@ -45,68 +42,103 @@
 
       <article class="step narrative-step" data-step="1">
         <div class="step-card">
-          <p class="step-number">02 / 06 · OUR LENS</p>
+          <p class="step-number">02 / 08 · A WORKING DEFINITION</p>
+          <h2>What do people mean by "livability"?</h2>
+          <p>Urban planners use <strong>livability</strong> to describe how well a place supports the daily lives of the people in it: whether they can afford a home, get where they need to go, stay healthy, and feel connected to their community.</p>
+          <p>Published indexes try to put a number on it. AARP's Livability Index, for example, scores communities on housing, neighborhood, transportation, environment, health, engagement, and opportunity.</p>
+          <p class="data-caveat">Each index picks its own ingredients, so "most livable" lists often disagree with one another.</p>
+        </div>
+      </article>
+
+      <article class="step narrative-step" data-step="2">
+        <div class="step-card">
+          <p class="step-number">03 / 08 · WHY IT'S PERSONAL</p>
+          <h2>One person's ideal is another's dealbreaker</h2>
+          <p>A retiree, a new graduate, and a family with young kids can look at the same city and come away with very different impressions.</p>
+          <p>Mild winters, a big-city job market, or a quiet street can matter a great deal to one person and hardly at all to another. That's why a single ranking can't tell you where <em>you</em> would be happiest.</p>
+        </div>
+      </article>
+
+      <article class="step narrative-step" data-step="3">
+        <div class="step-card">
+          <p class="step-number">04 / 08 · OUR LENS</p>
           <h2>Three ways to explore livability</h2>
-          <p>We'll look at <strong>climate</strong>, <strong>home values</strong>, and <strong>city population</strong>. Each shows a different part of what living somewhere might be like.</p>
-          <p>Start by exploring each variable on its own. You'll be able to choose what feels right to you as we go.</p>
+          <p>We'll look at <strong>weather</strong>, <strong>home values</strong>, and <strong>city population</strong>. Each shows a different part of what living somewhere might be like.</p>
+          <p>For each one, you'll see how 1,307 U.S. cities compare and set a cutoff by dragging a line on the chart. Your choices are saved for the map at the end.</p>
           <p class="data-caveat">These are useful starting points, not a complete measure of quality of life.</p>
-        </div>
-      </article>
-
-      <article class="step" data-step="2">
-        <div class="step-card">
-          <p class="step-number">03 / 06</p>
-          <h2>Climate comfort</h2>
-          <p>How comfortable is a city's climate? Explore the projected 2026 annual average temperature of each state, applied as a proxy to its cities. Choose the temperature range you prefer; this is not a measure of daily comfortable-weather days.</p>
-          <div class="temperature-filter-story">
-            <label for="temperature-unit-story">Temperature unit</label>
-            <select id="temperature-unit-story" aria-label="Temperature unit"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select>
-            <label for="temperature-min-story">Minimum annual temperature <strong id="temperature-min-label">No minimum</strong></label>
-            <input id="temperature-min-story" type="range" min="-2" max="24" step="0.5" value="-2" />
-            <label for="temperature-max-story">Maximum annual temperature <strong id="temperature-max-label">No maximum</strong></label>
-            <input id="temperature-max-story" type="range" min="-2" max="24" step="0.5" value="24" />
-            <p id="temperature-story-count" aria-live="polite">Loading temperature distribution…</p>
-            <button type="button" id="temperature-clear-story">Clear temperature range</button>
-          </div>
-        </div>
-      </article>
-
-      <article class="step" data-step="3">
-        <div class="step-card">
-          <p class="step-number">04 / 06</p>
-          <h2>Housing affordability</h2>
-          <p>Housing affordability depends on your budget. Choose the maximum typical home value you would consider. The distribution shows how many cities fall within different home-value ranges; your cutoff carries into the final map.</p>
-          <div class="housing-filter-story">
-            <label for="housing-max-story">Maximum Zillow home value <strong id="housing-max-label">All prices</strong></label>
-            <input id="housing-max-story" type="range" min="60000" max="3800000" step="10000" value="3800000" aria-label="Maximum housing value" />
-            <p id="housing-story-count" aria-live="polite">Loading city distribution…</p>
-            <button type="button" id="housing-clear-story">Clear housing cutoff</button>
-          </div>
         </div>
       </article>
 
       <article class="step" data-step="4">
         <div class="step-card">
-          <p class="step-number">05 / 06</p>
-          <h2>City population</h2>
-          <p>Some people prefer bustling cities; others prefer space and quiet. Use the sliders to explore how cities differ in total population. Smaller populations are not necessarily less dense: this dataset measures residents, not people per square mile.</p>
-          <div class="population-filter-story">
-            <label for="population-min-story">Minimum city population <strong id="population-min-label">No minimum</strong></label>
-            <input id="population-min-story" type="range" min="0" max="100" step="1" value="0" />
-            <label for="population-max-story">Maximum city population <strong id="population-max-label">No maximum</strong></label>
-            <input id="population-max-story" type="range" min="0" max="100" step="1" value="100" />
-            <p id="population-story-count" aria-live="polite">Loading population distribution…</p>
-            <button type="button" id="population-clear-story">Clear population range</button>
+          <p class="step-number">05 / 08</p>
+          <h2>Good-weather days</h2>
+          <p>How often does a city feel the way you like it? Pick your ideal temperature. We count the days in a year whose average temperature landed within ±5 °F of it, then let you choose how many of those days you want.</p>
+          <div class="temperature-filter-story">
+            <label for="ideal-temp-story">Your ideal daily temperature <strong id="ideal-temp-story-label">75 °F</strong></label>
+            <input id="ideal-temp-story" type="range" min="40" max="100" step="1" value="75" />
+            <p class="filter-help" id="ideal-temp-story-help">Good weather = a daily mean between 70 °F and 80 °F.</p>
+            <label for="weather-cutoff-story">Good-weather days cutoff <strong id="weather-cutoff-label">Not set</strong></label>
+            <input id="weather-cutoff-story" type="range" min="0" max="1000" step="1" value="500" />
+            <label class="direction-toggle"><input type="checkbox" id="weather-dir-story" /> Treat my cutoff as a maximum (unchecked = minimum)</label>
+            <p id="weather-story-count" aria-live="polite">Loading weather distribution…</p>
+            <button type="button" id="weather-clear-story">Clear cutoff</button>
+          </div>
+          <div class="data-explainer">
+            <p><strong>What it measures.</strong> For each city, the number of days in 2025 whose daily mean temperature (the average over all 24 hours) fell within 5 °F of your ideal. More days means the weather matched your preference more often.</p>
+            <p><strong>Where it comes from.</strong> Daily temperatures from the Open-Meteo Historical Weather API, which serves ERA5, a reanalysis by the European Centre for Medium-Range Weather Forecasts that combines weather observations with a model to estimate past conditions everywhere on a grid. Cities within about half a degree of latitude and longitude of each other share a single weather location.</p>
+            <p><strong>Keep in mind.</strong> This counts temperature only (not humidity, rain, or sunshine), for a single year.</p>
           </div>
         </div>
       </article>
-      <article class="step narrative-step" data-step="5">
+
+      <article class="step" data-step="5">
         <div class="step-card">
-          <p class="step-number">06 / 06 · MAKING CHOICES</p>
+          <p class="step-number">06 / 08</p>
+          <h2>Home values</h2>
+          <p>Housing affordability depends on your budget. Choose a cutoff for the typical home value you'd consider. The distribution shows how many cities fall within different home-value ranges, and your cutoff carries into the final map.</p>
+          <div class="housing-filter-story">
+            <label for="housing-cutoff-story">Typical home value cutoff <strong id="housing-cutoff-label">Not set</strong></label>
+            <input id="housing-cutoff-story" type="range" min="0" max="1000" step="1" value="500" aria-label="Housing value cutoff" />
+            <label class="direction-toggle"><input type="checkbox" id="housing-dir-story" checked /> Treat my cutoff as a maximum (unchecked = minimum)</label>
+            <p id="housing-story-count" aria-live="polite">Loading city distribution…</p>
+            <button type="button" id="housing-clear-story">Clear cutoff</button>
+          </div>
+          <div class="data-explainer">
+            <p><strong>What it measures.</strong> The Zillow Home Value Index (ZHVI): a smoothed, seasonally adjusted estimate of what a typical home in the city is worth (homes in the middle third of values, the 35th to 65th percentile), covering single-family homes, condos, and co-ops.</p>
+            <p><strong>Where it comes from.</strong> Zillow Research's public city-level ZHVI data, using the value for October 31, 2026.</p>
+            <p><strong>Keep in mind.</strong> It is a home <em>value</em>, not rent, and it isn't adjusted for local incomes, so it's an approximation of affordability rather than a direct measure.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="step" data-step="6">
+        <div class="step-card">
+          <p class="step-number">07 / 08</p>
+          <h2>City population</h2>
+          <p>Some people prefer bustling cities; others prefer space and quiet. Choose a population cutoff and decide whether it's the most or the fewest residents you'd want.</p>
+          <div class="population-filter-story">
+            <label for="population-cutoff-story">City population cutoff <strong id="population-cutoff-label">Not set</strong></label>
+            <input id="population-cutoff-story" type="range" min="0" max="1000" step="1" value="500" />
+            <label class="direction-toggle"><input type="checkbox" id="population-dir-story" checked /> Treat my cutoff as a maximum (unchecked = minimum)</label>
+            <p id="population-story-count" aria-live="polite">Loading population distribution…</p>
+            <button type="button" id="population-clear-story">Clear cutoff</button>
+          </div>
+          <div class="data-explainer">
+            <p><strong>What it measures.</strong> The estimated number of people living within each city's limits on July 1, 2025.</p>
+            <p><strong>Where it comes from.</strong> The U.S. Census Bureau's Population Estimates Program (the <code>POPESTIMATE2025</code> column), which updates the decennial census using births, deaths, and migration.</p>
+            <p><strong>Keep in mind.</strong> It counts residents, not density (people per square mile) or the size of the surrounding metro area. A suburb of a huge metro can have a small population here.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="step narrative-step" data-step="7">
+        <div class="step-card">
+          <p class="step-number">08 / 08 · MAKING CHOICES</p>
           <h2>Every choice comes with a tradeoff</h2>
-          <p>One city may fit your housing budget but have a climate you don't prefer. Another may have the population you're looking for, but cost more than you'd like.</p>
-          <p>What matters most is personal. Rather than decide which city is best for everyone, we'll let your chosen ranges shape the map you're about to explore.</p>
-          <p class="data-caveat">Your filters are saved. Scroll down to see which city records match all your enabled preferences.</p>
+          <p>One city may fit your housing budget but rarely have the weather you like. Another may have the population you're looking for, but cost more than you'd like.</p>
+          <p>What matters most is personal. Rather than decide which city is best for everyone, we'll let your chosen cutoffs shape the map you're about to explore.</p>
+          <p class="data-caveat">Your choices are saved. Scroll down to see how many cities match all of them.</p>
         </div>
       </article>
     </div>
@@ -114,7 +146,7 @@
     <aside id="sticky-graphic" class="graphic" aria-label="Sticky story visualization">
       <div class="graphic-header">
         <span class="graphic-caption">LIVABILITY · YOUR PERSPECTIVE</span>
-        <span id="step-counter" aria-live="polite">01 / 06</span>
+        <span id="step-counter" aria-live="polite">01 / 08</span>
       </div>
       <h3 id="graphic-title">Climate comfort</h3>
       <p id="graphic-description">Scroll to see this panel change.</p>
@@ -132,20 +164,20 @@
         <svg id="demo-viz" viewBox="0 0 600 370" role="img" aria-label="Illustrative points showing which story step is active"></svg>
         <span class="viz-note" id="demo-note">Illustrative markers — not geographic data</span>
       </div>
-      <div id="temperature-hist-panel" hidden>
-        <svg id="temperature-hist" role="img" aria-label="Histogram of projected 2026 annual average temperatures for the selected cities"></svg>
+      <div id="weather-hist-panel" class="hist-panel" hidden>
+        <svg id="weather-hist" role="img" aria-label="Histogram of good-weather days per year across cities"></svg>
         <div class="thirds-caption">LOW / MEDIUM / HIGH indicate equal-count groups of city records; boundaries come from this dataset.</div>
-        <p class="temperature-hist-note">2026 SSP1-2.6 state-level annual averages, repeated for cities in each state. Dashed lines show your selected range.</p>
+        <p class="hist-note">Drag the line (or click the chart) to set your cutoff · 2025 daily mean temperatures, ERA5 via Open-Meteo.</p>
       </div>
-      <div id="housing-hist-panel" hidden>
+      <div id="housing-hist-panel" class="hist-panel" hidden>
         <svg id="housing-hist" role="img" aria-label="Histogram of Zillow Home Value Index across cities"></svg>
         <div class="thirds-caption">LOW / MEDIUM / HIGH indicate equal-count groups of city records; boundaries come from this dataset.</div>
-        <p class="housing-hist-note">Each bar represents a home-value range across the 1,307 cities. The dotted line marks your maximum.</p>
+        <p class="hist-note">Drag the line (or click the chart) to set your cutoff · Zillow Home Value Index · Logarithmic scale.</p>
       </div>
-      <div id="population-hist-panel" hidden>
+      <div id="population-hist-panel" class="hist-panel" hidden>
         <svg id="population-hist" role="img" aria-label="Histogram of city populations"></svg>
         <div class="thirds-caption">LOW / MEDIUM / HIGH indicate equal-count groups of city records; boundaries come from this dataset.</div>
-        <p class="population-hist-note">2025 Census population estimates · Logarithmic scale · Dashed lines mark your range.</p>
+        <p class="hist-note">Drag the line (or click the chart) to set your cutoff · 2025 Census population estimates · Logarithmic scale.</p>
       </div>
     </aside>
   </section>
@@ -155,13 +187,17 @@
     <div class="content-width">
       <p class="eyebrow">Explore the data</p>
       <h2 id="explorer-heading">Find your livable city</h2>
-      <p class="explorer-intro">Now explore the cities yourself. Select one or more metrics, pan or zoom the map, and hover near a city for its available data.</p>
+      <p class="explorer-intro">Now explore the cities yourself. Your choices from the story carry over. Check a metric to include it in the filter, set a minimum and/or maximum for it, then pan or zoom the map and hover near a city for its data.</p>
       <div class="controls" aria-label="Map controls">
         <div class="controls-header"><span class="map-eyebrow">CHOOSE YOUR METRICS</span><span id="status">Loading data…</span></div>
         <div class="toggle-row">
-          <label class="toggle"><input type="checkbox" name="metric" value="temperature" checked /><span class="swatch temperature"></span><span>Temperature <small>2026 · SSP1-2.6</small></span></label>
-          <label class="toggle"><input type="checkbox" name="metric" value="housing" checked /><span class="swatch housing"></span><span>Home value <small>October 31, 2026</small></span></label>
-          <label class="toggle"><input type="checkbox" name="metric" value="population" checked /><span class="swatch population"></span><span>Population <small>2025 estimate</small></span></label>
+          <label class="toggle"><input type="checkbox" name="metric" value="weather" /><span class="swatch temperature"></span><span>Good-weather days <small>2025 · ±5 °F of your ideal</small></span></label>
+          <label class="toggle"><input type="checkbox" name="metric" value="housing" /><span class="swatch housing"></span><span>Home value <small>October 31, 2026</small></span></label>
+          <label class="toggle"><input type="checkbox" name="metric" value="population" /><span class="swatch population"></span><span>Population <small>2025 estimate</small></span></label>
+        </div>
+        <div class="match-summary" aria-live="polite">
+          <div id="match-count">Loading cities…</div>
+          <div id="match-choices"></div>
         </div>
         <div class="preset-panel" aria-label="Example filter presets">
           <div class="preset-heading">TRY AN EXAMPLE PREFERENCE</div>
@@ -169,36 +205,49 @@
           <div class="preset-buttons">
             <button type="button" data-preset="low-housing">Lower home values</button>
             <button type="button" data-preset="large-population">Larger populations</button>
-            <button type="button" data-preset="warm-temperature">Warmer annual averages</button>
+            <button type="button" data-preset="more-weather">More good-weather days</button>
             <button type="button" data-preset="clear">Clear all filters</button>
           </div>
           <p id="preset-status" aria-live="polite">Your saved story preferences are shown below.</p>
         </div>
-        <div class="temperature-map-filter">
-          <label for="temperature-unit-map">Temperature unit</label>
-          <select id="temperature-unit-map" aria-label="Map temperature unit"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select>
-          <label><input type="checkbox" id="temperature-filter-enabled"> Apply annual temperature range</label>
-          <label for="temperature-min-map">Minimum <strong id="temperature-map-min-label">No minimum</strong></label>
-          <input type="range" id="temperature-min-map" min="-2" max="24" step="0.5" value="-2" />
-          <label for="temperature-max-map">Maximum <strong id="temperature-map-max-label">No maximum</strong></label>
-          <input type="range" id="temperature-max-map" min="-2" max="24" step="0.5" value="24" />
-          <p id="temperature-match-count" aria-live="polite">Loading temperature filter…</p>
+        <div class="map-var-filter temperature-map-filter" data-var="weather">
+          <div class="bound full">
+            <label for="ideal-temp-map">Ideal daily temperature <strong id="ideal-temp-map-label">75 °F</strong></label>
+            <input type="range" id="ideal-temp-map" min="40" max="100" step="1" value="75" />
+          </div>
+          <div class="bound">
+            <label><input type="checkbox" id="weather-min-on" /> Minimum good-weather days <strong id="weather-min-label">Off</strong></label>
+            <input type="range" id="weather-min-map" min="0" max="1000" step="1" value="0" aria-label="Minimum good-weather days" />
+          </div>
+          <div class="bound">
+            <label><input type="checkbox" id="weather-max-on" /> Maximum good-weather days <strong id="weather-max-label">Off</strong></label>
+            <input type="range" id="weather-max-map" min="0" max="1000" step="1" value="1000" aria-label="Maximum good-weather days" />
+          </div>
+          <p id="weather-match-count" aria-live="polite">Loading weather filter…</p>
         </div>
-        <div class="housing-map-filter">
-          <label><input type="checkbox" id="housing-filter-enabled"> Apply maximum home-value filter</label>
-          <label for="housing-max-map">Maximum <strong id="housing-map-label">All prices</strong></label>
-          <input type="range" id="housing-max-map" min="60000" max="3800000" step="10000" value="3800000" />
+        <div class="map-var-filter housing-map-filter" data-var="housing">
+          <div class="bound">
+            <label><input type="checkbox" id="housing-min-on" /> Minimum home value <strong id="housing-min-label">Off</strong></label>
+            <input type="range" id="housing-min-map" min="0" max="1000" step="1" value="0" aria-label="Minimum home value" />
+          </div>
+          <div class="bound">
+            <label><input type="checkbox" id="housing-max-on" /> Maximum home value <strong id="housing-max-label">Off</strong></label>
+            <input type="range" id="housing-max-map" min="0" max="1000" step="1" value="1000" aria-label="Maximum home value" />
+          </div>
           <p id="housing-match-count" aria-live="polite">Loading filter results…</p>
         </div>
-        <div class="population-map-filter">
-          <label><input type="checkbox" id="population-filter-enabled"> Apply population range</label>
-          <label for="population-min-map">Minimum <strong id="population-map-min-label">No minimum</strong></label>
-          <input type="range" id="population-min-map" min="0" max="100" step="1" value="0" />
-          <label for="population-max-map">Maximum <strong id="population-map-max-label">No maximum</strong></label>
-          <input type="range" id="population-max-map" min="0" max="100" step="1" value="100" />
+        <div class="map-var-filter population-map-filter" data-var="population">
+          <div class="bound">
+            <label><input type="checkbox" id="population-min-on" /> Minimum population <strong id="population-min-label">Off</strong></label>
+            <input type="range" id="population-min-map" min="0" max="1000" step="1" value="0" aria-label="Minimum population" />
+          </div>
+          <div class="bound">
+            <label><input type="checkbox" id="population-max-on" /> Maximum population <strong id="population-max-label">Off</strong></label>
+            <input type="range" id="population-max-map" min="0" max="1000" step="1" value="1000" aria-label="Maximum population" />
+          </div>
           <p id="population-match-count" aria-live="polite">Loading population filter…</p>
         </div>
-        <div class="legend-note">Enable any combination. Hover tooltips include the city and the selected metrics. Dot color follows the first enabled metric (temperature, then housing, then population).</div>
+        <div class="legend-note">Checked metrics are used in the filter; unchecked metrics are ignored. Tooltips always show all three values. Dot color follows the first checked metric (good-weather days, then home value, then population).</div>
       </div>
       <div class="map-shell" aria-label="Interactive map of U.S. cities">
         <div class="map-topline"><div><span class="map-eyebrow">UNITED STATES</span><div class="map-title">City explorer</div></div><div class="map-actions"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="reset" class="reset">Reset view</button></div></div>
@@ -210,7 +259,7 @@
         </div>
         <div class="map-footer"><span id="map-count">Matching city locations…</span><span id="legend"></span></div>
       </div>
-      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. Temperature, housing, and population ranges jointly filter city eligibility, independently from the metric-display checkboxes. Population is city population, not population density. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
+      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in our merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is the Census Bureau's POPESTIMATE2025. Good-weather days are counted from 2025 daily mean 2 m temperatures (ERA5 reanalysis via the Open-Meteo Historical Weather API; see <strong>good_weather_days.json</strong> and <strong>scripts/build_good_weather.py</strong>). Cities within about 0.5° of each other share one weather location, and 8 cities without coordinates have no weather value. Population is city population, not population density. City coordinates come from a separate reference; unmatched cities are not plotted. This project does not calculate livability rankings.</p>
     </div>
   </section>
 
@@ -218,9 +267,10 @@
   <section class="conclusion" aria-labelledby="conclusion-heading">
     <div class="content-width conclusion-content">
       <p class="eyebrow">THE TAKEAWAY</p>
-      <h2 id="conclusion-heading">The perfect city depends on who you ask.</h2>
-      <p>Finding a place to live is rarely about maximizing everything at once. Your preferred climate, housing budget, and city size may narrow the options — and changing even one preference can reveal different possibilities.</p>
-      <p>There's no universal answer in these three variables. What you can do is decide which compromises make sense for <em>your</em> life.</p>
+      <h2 id="conclusion-heading">The perfect city doesn't exist. The right one for you might.</h2>
+      <p>If you were hoping for a city that's affordable, has great weather all year, and is exactly the size you want, the data has some bad news: almost none of them do it all at once. Cheaper homes often come with harsher weather, and pleasant climates and big-city amenities tend to come with higher prices.</p>
+      <p id="conclusion-stat">At your ideal temperature, only a small share of cities are in both the most affordable third for home values and the top third for good-weather days.</p>
+      <p>So finding a place to live is less about finding the best city and more about deciding which compromises you can live with. Maybe a few more cold days are worth a home you can afford, or a smaller city is worth the sunshine. The "perfect" city is the one whose tradeoffs match <em>your</em> priorities.</p>
       <a href="#scrolly" class="story-revisit">Explore different preferences ↑</a>
     </div>
   </section>

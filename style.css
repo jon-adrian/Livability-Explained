@@ -1,3 +1,4 @@
+
 :root {
   --bg: #f6f8fa;
   --ink: #13253b;
@@ -62,3 +63,72 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 /* The explorer keeps the normal (non-sticky) page flow. */
 #explorer.playground { padding: 100px 0 90px; }
 #explorer .explorer-intro { max-width: 780px; margin-bottom: 26px; }
+
+/* First final-project milestone: housing histogram in the sticky story */
+.housing-filter-story { margin-top: 22px; padding: 16px; background:#e8f2f8; border-radius:12px; }
+.housing-filter-story label { display:flex; flex-wrap:wrap; justify-content:space-between; font-weight:600; font-size:.92rem; gap:10px; }
+.housing-filter-story input[type=range] {width:100%; accent-color:#328aa7; margin:16px 0 6px; cursor:pointer;}
+.housing-filter-story p {font-size:.82rem;margin:0 0 12px;}
+.housing-filter-story button {border:1px solid #a6bfce; background:white; border-radius:7px; padding:7px 10px; cursor:pointer; color:#285c7e;}
+#housing-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
+#housing-hist {width:100%;height:calc(100% - 42px);display:block;}
+.housing-hist-note {font-size:.75rem; color:#66768a; margin:0; text-align:center;}
+#housing-hist-panel[hidden] {display:none;}
+
+/* Population-range story step and histogram */
+.population-filter-story { margin-top:22px; padding:16px; background:#eeeaf5; border-radius:12px; }
+.population-filter-story label {display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.9rem;font-weight:600;gap:8px;margin-top:8px;}
+.population-filter-story input[type=range] {width:100%;accent-color:#8265b0;cursor:pointer;margin:10px 0 6px;}
+.population-filter-story p {font-size:.82rem;margin:8px 0 12px;}
+.population-filter-story button {border:1px solid #bdafd3;background:white;border-radius:7px;padding:7px 10px;cursor:pointer;color:#5a4185;}
+#population-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
+#population-hist {width:100%;height:calc(100% - 42px);display:block;}
+.population-hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
+#population-hist-panel[hidden]{display:none;}
+
+/* Climate comfort / annual-temperature proxy */
+.temperature-filter-story { margin-top:22px; padding:16px; background:#fff0e3; border-radius:12px; }
+.temperature-filter-story label {display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.9rem;font-weight:600;gap:8px;margin-top:8px;}
+.temperature-filter-story input[type=range] {width:100%;accent-color:#db8242;cursor:pointer;margin:10px 0 6px;}
+.temperature-filter-story p {font-size:.82rem;margin:8px 0 12px;}
+.temperature-filter-story button {border:1px solid #dfb08b;background:white;border-radius:7px;padding:7px 10px;cursor:pointer;color:#985020;}
+#temperature-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
+#temperature-hist {width:100%;height:calc(100% - 42px);display:block;}
+.temperature-hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
+#temperature-hist-panel[hidden] {display:none;}
+
+
+/* Narrative sections added before/after the three interactive metric slides. */
+.narrative-step .step-card { max-width: 460px; }
+.narrative-step .data-caveat {font-size: .86rem; color: #62788a; border-top: 1px solid #dae4ec; padding-top: 16px; margin-top: 18px;}
+.narrative-visual {height: calc(100% - 124px); display: flex; flex-direction: column; justify-content: center; gap: 22px; border-radius: 12px; padding: 24px 18px; background: linear-gradient(150deg,#edf5fa,#f5eff9);}
+.narrative-kicker {font-size: .75rem; letter-spacing: .13em; font-weight: 800; color: #47728f; text-align: center;}
+.narrative-pills {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px;}
+.narrative-pill {display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; gap: 6px; border-radius: 12px; border: 1px solid #d9e3eb; background: #ffffffa8; padding: 18px 7px; opacity: .7; transform: translateY(3px); transition: transform .35s ease, opacity .35s ease, box-shadow .35s ease;}
+.narrative-pill.is-featured {opacity: 1; transform: translateY(0); box-shadow: 0 8px 24px #29456315;}
+.narrative-pill span {font-size: 1.65rem; line-height: 1; color: #347aa4;}
+.narrative-pill.housing-pill span {color: #328aa7;}
+.narrative-pill.population-pill span {color: #8265b0;}
+.narrative-pill strong {font-size: .87rem; line-height: 1.2;}
+.narrative-pill small {font-size: .72rem; color: #61778b; line-height: 1.35;}
+.narrative-bottom {text-align: center; color: #4c6176; font-size: .95rem; margin: 0;}
+.conclusion {padding: 110px 0 120px; background: #14283d; color: #f0f6fa;}
+.conclusion-content {max-width: 920px;}
+.conclusion h2 {max-width: 780px; font-size: clamp(2.6rem,5.5vw,4.6rem); margin: 18px 0 28px;}
+.conclusion p:not(.eyebrow) {font-size: clamp(1.05rem,1.8vw,1.28rem); line-height: 1.85; color: #cfdae7; max-width: 740px;}
+.conclusion .eyebrow {color: #90c7ec;}
+.story-revisit {display: inline-block; margin-top: 20px; color: #fff; text-decoration: none; border: 1px solid #8eb1ce; border-radius: 9px; padding: 12px 18px; font-weight: 700;}
+.story-revisit:hover, .story-revisit:focus-visible {background: #25425e;}
+@media(max-width:800px) {
+  .narrative-visual {padding: 12px 10px;gap: 10px;}
+  .narrative-pills {gap: 6px;}
+  .narrative-pill {padding: 11px 4px; gap: 3px;}
+  .narrative-pill span {font-size: 1.1rem;}
+  .narrative-pill small {font-size: .58rem;}
+  .narrative-pill strong {font-size: .72rem;}
+  .narrative-bottom {font-size: .78rem;}
+  .narrative-kicker {font-size: .65rem;}
+}
+
+/* Low / medium / high groups are data terciles, not normative scores. */
+.thirds-caption { text-align: center; font-size: .7rem; color: #546b7d; padding: 2px 8px 0; }

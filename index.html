@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,12 +11,16 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
   <script src="map.js" defer></script>
   <script type="module" src="main.js"></script>
+  <style>
+    #temperature-unit-story, #temperature-unit-map { padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 7px; font: inherit; max-width: 220px; }
+    #temperature-unit-map { color: #e6edf5; background: #20354a; border-color: #57708b; }
+  </style>
 </head>
 <body>
   <!-- 1. Intro: normal page content, no scrollytelling -->
   <header class="intro">
     <div class="content-width">
-      <p class="eyebrow">DSC 106 · Initial prototype</p>
+      <p class="eyebrow">DSC 106 · Final project in progress</p>
       <h1>Where Would You <em>Thrive?</em></h1>
       <p class="intro-description">
         A city's livability depends on what matters most to you.
@@ -26,47 +31,121 @@
   </header>
 
   <!-- 2. Only this section uses Scrollama -->
-  <section id="scrolly" class="content-width" aria-label="Three livability factors">
+  <section id="scrolly" class="content-width" aria-label="Explore what makes a city livable">
     <div id="story" class="story">
-      <article class="step is-active" data-step="0">
+      <!-- New narrative steps: introduce livability before discussing tradeoffs. -->
+      <article class="step is-active narrative-step" data-step="0">
         <div class="step-card">
-          <p class="step-number">01 / 03</p>
-          <h2>Climate comfort</h2>
-          <p>How comfortable is a city's climate? Later, this section can introduce a temperature index and let visitors set their preferences.</p>
-          <p class="future-feature">Slider coming later</p>
+          <p class="step-number">01 / 06 · THE BIG QUESTION</p>
+          <h2>What makes a city feel like home?</h2>
+          <p>Think about a place where you could imagine building a life. Maybe you picture sunny afternoons, a home within reach, or streets that feel lively without being overwhelming.</p>
+          <p>These details shape everyday life. But a city's livability isn't something we can capture with just one number.</p>
         </div>
       </article>
 
-      <article class="step" data-step="1">
+      <article class="step narrative-step" data-step="1">
         <div class="step-card">
-          <p class="step-number">02 / 03</p>
-          <h2>Housing affordability</h2>
-          <p>Housing costs influence where people can comfortably live. This step will eventually show our housing affordability index.</p>
-          <p class="future-feature">Slider coming later</p>
+          <p class="step-number">02 / 06 · OUR LENS</p>
+          <h2>Three ways to explore livability</h2>
+          <p>We'll look at <strong>climate</strong>, <strong>home values</strong>, and <strong>city population</strong>. Each shows a different part of what living somewhere might be like.</p>
+          <p>Start by exploring each variable on its own. You'll be able to choose what feels right to you as we go.</p>
+          <p class="data-caveat">These are useful starting points, not a complete measure of quality of life.</p>
         </div>
       </article>
 
       <article class="step" data-step="2">
         <div class="step-card">
-          <p class="step-number">03 / 03</p>
-          <h2>Population density</h2>
-          <p>Some people prefer bustling cities; others prefer space and quiet. This step will eventually explain the population density metric.</p>
-          <p class="future-feature">Slider coming later</p>
+          <p class="step-number">03 / 06</p>
+          <h2>Climate comfort</h2>
+          <p>How comfortable is a city's climate? Explore the projected 2026 annual average temperature of each state, applied as a proxy to its cities. Choose the temperature range you prefer; this is not a measure of daily comfortable-weather days.</p>
+          <div class="temperature-filter-story">
+            <label for="temperature-unit-story">Temperature unit</label>
+            <select id="temperature-unit-story" aria-label="Temperature unit"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select>
+            <label for="temperature-min-story">Minimum annual temperature <strong id="temperature-min-label">No minimum</strong></label>
+            <input id="temperature-min-story" type="range" min="-2" max="24" step="0.5" value="-2" />
+            <label for="temperature-max-story">Maximum annual temperature <strong id="temperature-max-label">No maximum</strong></label>
+            <input id="temperature-max-story" type="range" min="-2" max="24" step="0.5" value="24" />
+            <p id="temperature-story-count" aria-live="polite">Loading temperature distribution…</p>
+            <button type="button" id="temperature-clear-story">Clear temperature range</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step" data-step="3">
+        <div class="step-card">
+          <p class="step-number">04 / 06</p>
+          <h2>Housing affordability</h2>
+          <p>Housing affordability depends on your budget. Choose the maximum typical home value you would consider. The distribution shows how many cities fall within different home-value ranges; your cutoff carries into the final map.</p>
+          <div class="housing-filter-story">
+            <label for="housing-max-story">Maximum Zillow home value <strong id="housing-max-label">All prices</strong></label>
+            <input id="housing-max-story" type="range" min="60000" max="3800000" step="10000" value="3800000" aria-label="Maximum housing value" />
+            <p id="housing-story-count" aria-live="polite">Loading city distribution…</p>
+            <button type="button" id="housing-clear-story">Clear housing cutoff</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step" data-step="4">
+        <div class="step-card">
+          <p class="step-number">05 / 06</p>
+          <h2>City population</h2>
+          <p>Some people prefer bustling cities; others prefer space and quiet. Use the sliders to explore how cities differ in total population. Smaller populations are not necessarily less dense: this dataset measures residents, not people per square mile.</p>
+          <div class="population-filter-story">
+            <label for="population-min-story">Minimum city population <strong id="population-min-label">No minimum</strong></label>
+            <input id="population-min-story" type="range" min="0" max="100" step="1" value="0" />
+            <label for="population-max-story">Maximum city population <strong id="population-max-label">No maximum</strong></label>
+            <input id="population-max-story" type="range" min="0" max="100" step="1" value="100" />
+            <p id="population-story-count" aria-live="polite">Loading population distribution…</p>
+            <button type="button" id="population-clear-story">Clear population range</button>
+          </div>
+        </div>
+      </article>
+      <article class="step narrative-step" data-step="5">
+        <div class="step-card">
+          <p class="step-number">06 / 06 · MAKING CHOICES</p>
+          <h2>Every choice comes with a tradeoff</h2>
+          <p>One city may fit your housing budget but have a climate you don't prefer. Another may have the population you're looking for, but cost more than you'd like.</p>
+          <p>What matters most is personal. Rather than decide which city is best for everyone, we'll let your chosen ranges shape the map you're about to explore.</p>
+          <p class="data-caveat">Your filters are saved. Scroll down to see which city records match all your enabled preferences.</p>
         </div>
       </article>
     </div>
 
-    <aside id="sticky-graphic" class="graphic" aria-label="Sticky visualization placeholder">
+    <aside id="sticky-graphic" class="graphic" aria-label="Sticky story visualization">
       <div class="graphic-header">
-        <span class="graphic-caption">STICKY GRAPHIC · DEMO ONLY</span>
-        <span id="step-counter" aria-live="polite">01 / 03</span>
+        <span class="graphic-caption">LIVABILITY · YOUR PERSPECTIVE</span>
+        <span id="step-counter" aria-live="polite">01 / 06</span>
       </div>
       <h3 id="graphic-title">Climate comfort</h3>
       <p id="graphic-description">Scroll to see this panel change.</p>
-      <!-- Replace ONLY this SVG / placeholder with your actual map later. -->
+      <div id="narrative-panel" class="narrative-visual" aria-live="polite">
+        <div id="narrative-kicker" class="narrative-kicker">YOUR CITY, YOUR PRIORITIES</div>
+        <div class="narrative-pills">
+          <div class="narrative-pill climate-pill"><span aria-hidden="true">☀</span><strong>Climate</strong><small>How a place feels</small></div>
+          <div class="narrative-pill housing-pill"><span aria-hidden="true">⌂</span><strong>Home values</strong><small>What housing costs</small></div>
+          <div class="narrative-pill population-pill"><span aria-hidden="true">●</span><strong>Population</strong><small>How many call it home</small></div>
+        </div>
+        <p id="narrative-bottom" class="narrative-bottom">There isn't one definition of a livable city.</p>
+      </div>
+      <!-- Existing histogram sections remain unchanged. -->
       <div class="viz-container">
         <svg id="demo-viz" viewBox="0 0 600 370" role="img" aria-label="Illustrative points showing which story step is active"></svg>
-        <span class="viz-note">Illustrative markers — not geographic data</span>
+        <span class="viz-note" id="demo-note">Illustrative markers — not geographic data</span>
+      </div>
+      <div id="temperature-hist-panel" hidden>
+        <svg id="temperature-hist" role="img" aria-label="Histogram of projected 2026 annual average temperatures for the selected cities"></svg>
+        <div class="thirds-caption">LOW / MEDIUM / HIGH indicate equal-count groups of city records; boundaries come from this dataset.</div>
+        <p class="temperature-hist-note">2026 SSP1-2.6 state-level annual averages, repeated for cities in each state. Dashed lines show your selected range.</p>
+      </div>
+      <div id="housing-hist-panel" hidden>
+        <svg id="housing-hist" role="img" aria-label="Histogram of Zillow Home Value Index across cities"></svg>
+        <div class="thirds-caption">LOW / MEDIUM / HIGH indicate equal-count groups of city records; boundaries come from this dataset.</div>
+        <p class="housing-hist-note">Each bar represents a home-value range across the 1,307 cities. The dotted line marks your maximum.</p>
+      </div>
+      <div id="population-hist-panel" hidden>
+        <svg id="population-hist" role="img" aria-label="Histogram of city populations"></svg>
+        <div class="thirds-caption">LOW / MEDIUM / HIGH indicate equal-count groups of city records; boundaries come from this dataset.</div>
+        <p class="population-hist-note">2025 Census population estimates · Logarithmic scale · Dashed lines mark your range.</p>
       </div>
     </aside>
   </section>
@@ -84,6 +163,41 @@
           <label class="toggle"><input type="checkbox" name="metric" value="housing" checked /><span class="swatch housing"></span><span>Home value <small>October 31, 2026</small></span></label>
           <label class="toggle"><input type="checkbox" name="metric" value="population" checked /><span class="swatch population"></span><span>Population <small>2025 estimate</small></span></label>
         </div>
+        <div class="preset-panel" aria-label="Example filter presets">
+          <div class="preset-heading">TRY AN EXAMPLE PREFERENCE</div>
+          <p>Start from a preset or keep your choices from the story. Presets replace all current filters, but you can adjust them afterward.</p>
+          <div class="preset-buttons">
+            <button type="button" data-preset="low-housing">Lower home values</button>
+            <button type="button" data-preset="large-population">Larger populations</button>
+            <button type="button" data-preset="warm-temperature">Warmer annual averages</button>
+            <button type="button" data-preset="clear">Clear all filters</button>
+          </div>
+          <p id="preset-status" aria-live="polite">Your saved story preferences are shown below.</p>
+        </div>
+        <div class="temperature-map-filter">
+          <label for="temperature-unit-map">Temperature unit</label>
+          <select id="temperature-unit-map" aria-label="Map temperature unit"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select>
+          <label><input type="checkbox" id="temperature-filter-enabled"> Apply annual temperature range</label>
+          <label for="temperature-min-map">Minimum <strong id="temperature-map-min-label">No minimum</strong></label>
+          <input type="range" id="temperature-min-map" min="-2" max="24" step="0.5" value="-2" />
+          <label for="temperature-max-map">Maximum <strong id="temperature-map-max-label">No maximum</strong></label>
+          <input type="range" id="temperature-max-map" min="-2" max="24" step="0.5" value="24" />
+          <p id="temperature-match-count" aria-live="polite">Loading temperature filter…</p>
+        </div>
+        <div class="housing-map-filter">
+          <label><input type="checkbox" id="housing-filter-enabled"> Apply maximum home-value filter</label>
+          <label for="housing-max-map">Maximum <strong id="housing-map-label">All prices</strong></label>
+          <input type="range" id="housing-max-map" min="60000" max="3800000" step="10000" value="3800000" />
+          <p id="housing-match-count" aria-live="polite">Loading filter results…</p>
+        </div>
+        <div class="population-map-filter">
+          <label><input type="checkbox" id="population-filter-enabled"> Apply population range</label>
+          <label for="population-min-map">Minimum <strong id="population-map-min-label">No minimum</strong></label>
+          <input type="range" id="population-min-map" min="0" max="100" step="1" value="0" />
+          <label for="population-max-map">Maximum <strong id="population-map-max-label">No maximum</strong></label>
+          <input type="range" id="population-max-map" min="0" max="100" step="1" value="100" />
+          <p id="population-match-count" aria-live="polite">Loading population filter…</p>
+        </div>
         <div class="legend-note">Enable any combination. Hover tooltips include the city and the selected metrics. Dot color follows the first enabled metric (temperature, then housing, then population).</div>
       </div>
       <div class="map-shell" aria-label="Interactive map of U.S. cities">
@@ -96,7 +210,18 @@
         </div>
         <div class="map-footer"><span id="map-count">Matching city locations…</span><span id="legend"></span></div>
       </div>
-      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
+      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. Temperature, housing, and population ranges jointly filter city eligibility, independently from the metric-display checkboxes. Population is city population, not population density. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
+    </div>
+  </section>
+
+  <!-- Closing narrative after the interactive map (not sticky). -->
+  <section class="conclusion" aria-labelledby="conclusion-heading">
+    <div class="content-width conclusion-content">
+      <p class="eyebrow">THE TAKEAWAY</p>
+      <h2 id="conclusion-heading">The perfect city depends on who you ask.</h2>
+      <p>Finding a place to live is rarely about maximizing everything at once. Your preferred climate, housing budget, and city size may narrow the options — and changing even one preference can reveal different possibilities.</p>
+      <p>There's no universal answer in these three variables. What you can do is decide which compromises make sense for <em>your</em> life.</p>
+      <a href="#scrolly" class="story-revisit">Explore different preferences ↑</a>
     </div>
   </section>
 

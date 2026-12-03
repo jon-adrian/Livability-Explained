@@ -85,3 +85,14 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 #population-hist {width:100%;height:calc(100% - 42px);display:block;}
 .population-hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
 #population-hist-panel[hidden]{display:none;}
+
+/* Climate comfort / annual-temperature proxy */
+.temperature-filter-story { margin-top:22px; padding:16px; background:#fff0e3; border-radius:12px; }
+.temperature-filter-story label {display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.9rem;font-weight:600;gap:8px;margin-top:8px;}
+.temperature-filter-story input[type=range] {width:100%;accent-color:#db8242;cursor:pointer;margin:10px 0 6px;}
+.temperature-filter-story p {font-size:.82rem;margin:8px 0 12px;}
+.temperature-filter-story button {border:1px solid #dfb08b;background:white;border-radius:7px;padding:7px 10px;cursor:pointer;color:#985020;}
+#temperature-hist-panel {height:calc(100% - 124px);padding:5px 4px;}
+#temperature-hist {width:100%;height:calc(100% - 42px);display:block;}
+.temperature-hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
+#temperature-hist-panel[hidden] {display:none;}

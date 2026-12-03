@@ -11,12 +11,25 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
   <script src="map.js" defer></script>
   <script type="module" src="main.js"></script>
+  <style>
+    #temperature-unit-story, #temperature-unit-map {
+      padding: 7px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 7px;
+      font: inherit;
+      max-width: 220px;
+    }
+    #temperature-unit-map {
+      color: #e6edf5;
+      background: #20354a;
+      border-color: #57708b;
+    }
+  </style>
 </head>
 <body>
-  <!-- 1. Intro: normal page content, no scrollytelling -->
   <header class="intro">
     <div class="content-width">
-      <p class="eyebrow">DSC 106 · Initial prototype</p>
+      <p class="eyebrow">DSC 106 · Final project in progress</p>
       <h1>Where Would You <em>Thrive?</em></h1>
       <p class="intro-description">
         A city's livability depends on what matters most to you.
@@ -26,15 +39,26 @@
     </div>
   </header>
 
-  <!-- 2. Only this section uses Scrollama -->
   <section id="scrolly" class="content-width" aria-label="Three livability factors">
     <div id="story" class="story">
       <article class="step is-active" data-step="0">
         <div class="step-card">
           <p class="step-number">01 / 03</p>
           <h2>Climate comfort</h2>
-          <p>How comfortable is a city's climate? Later, this section can introduce a temperature index and let visitors set their preferences.</p>
-          <p class="future-feature">Slider coming later</p>
+          <p>How comfortable is a city's climate? Explore the projected 2026 annual average temperature of each state, applied as a proxy to its cities. Choose the temperature range you prefer; this is not a measure of daily comfortable-weather days.</p>
+          <div class="temperature-filter-story">
+            <label for="temperature-unit-story">Temperature unit</label>
+            <select id="temperature-unit-story" aria-label="Temperature unit">
+              <option value="C">Celsius (°C)</option>
+              <option value="F">Fahrenheit (°F)</option>
+            </select>
+            <label for="temperature-min-story">Minimum annual temperature <strong id="temperature-min-label">No minimum</strong></label>
+            <input id="temperature-min-story" type="range" min="-2" max="24" step="0.5" value="-2" />
+            <label for="temperature-max-story">Maximum annual temperature <strong id="temperature-max-label">No maximum</strong></label>
+            <input id="temperature-max-story" type="range" min="-2" max="24" step="0.5" value="24" />
+            <p id="temperature-story-count" aria-live="polite">Loading temperature distribution…</p>
+            <button type="button" id="temperature-clear-story">Clear temperature range</button>
+          </div>
         </div>
       </article>
 
@@ -76,10 +100,13 @@
       </div>
       <h3 id="graphic-title">Climate comfort</h3>
       <p id="graphic-description">Scroll to see this panel change.</p>
-      <!-- This panel shows the housing distribution when the housing story step is active. -->
       <div class="viz-container">
         <svg id="demo-viz" viewBox="0 0 600 370" role="img" aria-label="Illustrative points showing which story step is active"></svg>
         <span class="viz-note" id="demo-note">Illustrative markers — not geographic data</span>
+      </div>
+      <div id="temperature-hist-panel" hidden>
+        <svg id="temperature-hist" role="img" aria-label="Histogram of projected 2026 annual average temperatures for the selected cities"></svg>
+        <p class="temperature-hist-note">2026 SSP1-2.6 state-level annual averages, repeated for cities in each state. Dashed lines show your selected range.</p>
       </div>
       <div id="housing-hist-panel" hidden>
         <svg id="housing-hist" role="img" aria-label="Histogram of Zillow Home Value Index across cities"></svg>
@@ -92,18 +119,33 @@
     </aside>
   </section>
 
-  <!-- 3. Final interactive city explorer: OUTSIDE #scrolly -->
   <section id="explorer" class="playground" aria-labelledby="explorer-heading">
     <div class="content-width">
       <p class="eyebrow">Explore the data</p>
       <h2 id="explorer-heading">Find your livable city</h2>
       <p class="explorer-intro">Now explore the cities yourself. Select one or more metrics, pan or zoom the map, and hover near a city for its available data.</p>
       <div class="controls" aria-label="Map controls">
-        <div class="controls-header"><span class="map-eyebrow">CHOOSE YOUR METRICS</span><span id="status">Loading data…</span></div>
+        <div class="controls-header">
+          <span class="map-eyebrow">CHOOSE YOUR METRICS</span>
+          <span id="status">Loading data…</span>
+        </div>
         <div class="toggle-row">
           <label class="toggle"><input type="checkbox" name="metric" value="temperature" checked /><span class="swatch temperature"></span><span>Temperature <small>2026 · SSP1-2.6</small></span></label>
           <label class="toggle"><input type="checkbox" name="metric" value="housing" checked /><span class="swatch housing"></span><span>Home value <small>October 31, 2026</small></span></label>
           <label class="toggle"><input type="checkbox" name="metric" value="population" checked /><span class="swatch population"></span><span>Population <small>2025 estimate</small></span></label>
+        </div>
+        <div class="temperature-map-filter">
+          <label for="temperature-unit-map">Temperature unit</label>
+          <select id="temperature-unit-map" aria-label="Map temperature unit">
+            <option value="C">Celsius (°C)</option>
+            <option value="F">Fahrenheit (°F)</option>
+          </select>
+          <label><input type="checkbox" id="temperature-filter-enabled"> Apply annual temperature range</label>
+          <label for="temperature-min-map">Minimum <strong id="temperature-map-min-label">No minimum</strong></label>
+          <input type="range" id="temperature-min-map" min="-2" max="24" step="0.5" value="-2" />
+          <label for="temperature-max-map">Maximum <strong id="temperature-map-max-label">No maximum</strong></label>
+          <input type="range" id="temperature-max-map" min="-2" max="24" step="0.5" value="24" />
+          <p id="temperature-match-count" aria-live="polite">Loading temperature filter…</p>
         </div>
         <div class="housing-map-filter">
           <label><input type="checkbox" id="housing-filter-enabled"> Apply maximum home-value filter</label>
@@ -122,20 +164,29 @@
         <div class="legend-note">Enable any combination. Hover tooltips include the city and the selected metrics. Dot color follows the first enabled metric (temperature, then housing, then population).</div>
       </div>
       <div class="map-shell" aria-label="Interactive map of U.S. cities">
-        <div class="map-topline"><div><span class="map-eyebrow">UNITED STATES</span><div class="map-title">City explorer</div></div><div class="map-actions"><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="reset" class="reset">Reset view</button></div></div>
+        <div class="map-topline">
+          <div><span class="map-eyebrow">UNITED STATES</span><div class="map-title">City explorer</div></div>
+          <div class="map-actions">
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="reset" class="reset">Reset view</button>
+          </div>
+        </div>
         <div id="map-wrapper">
           <svg id="map" aria-label="Map of cities in the United States"></svg>
           <div id="tooltip" role="status" hidden></div>
           <div class="map-hint">Scroll to zoom · Drag to pan · Hover near a dot</div>
           <div id="map-error" hidden></div>
         </div>
-        <div class="map-footer"><span id="map-count">Matching city locations…</span><span id="legend"></span></div>
+        <div class="map-footer">
+          <span id="map-count">Matching city locations…</span>
+          <span id="legend"></span>
+        </div>
       </div>
-      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. Housing and population ranges jointly filter city eligibility, independently from the metric-display checkboxes. Population is city population, not population density. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
+      <p class="method">Data: <strong>city_metrics.csv</strong>, limited to the 1,307 city/state records in your merged dataset. Housing is the 2026-10-31 Zillow Home Value Index; population is POPESTIMATE2025; temperature is a 2026 state-level SSP1-2.6 proxy applied to cities within each state. Temperature, housing, and population ranges jointly filter city eligibility, independently from the metric-display checkboxes. Population is city population, not population density. City coordinates come from a separate reference; unmatched cities are not plotted. This prototype does not calculate livability rankings yet.</p>
     </div>
   </section>
 
-  <!-- The prototype rubric requests four sentences for each question. -->
   <footer class="prototype-writeup content-width">
     <h2>Initial prototype writeup</h2>
     <h3>What have we done so far?</h3>

@@ -57,3 +57,12 @@
 #explorer .population-map-filter input[type=checkbox] {accent-color:#aa92d9;}
 #explorer .population-map-filter p {grid-column:1/-1;margin:0;color:#a9dfc7;font-size:12px;}
 @media(max-width:700px){#explorer .population-map-filter{grid-template-columns:1fr;}}
+
+/* Annual-temperature filter on the final city explorer */
+#explorer .temperature-map-filter {display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;margin-top:17px;padding:14px;border:1px solid #435a72;border-radius:9px;background:#20354a;}
+#explorer .temperature-map-filter label {font-size:12px;color:#ddebf8;}
+#explorer .temperature-map-filter label:first-child {grid-column:1/-1;}
+#explorer .temperature-map-filter input[type=range] {width:100%;accent-color:#e5aa67;}
+#explorer .temperature-map-filter input[type=checkbox] {accent-color:#e5aa67;}
+#explorer .temperature-map-filter p {grid-column:1/-1;margin:0;color:#a9dfc7;font-size:12px;}
+@media(max-width:700px){#explorer .temperature-map-filter{grid-template-columns:1fr;}}

@@ -97,7 +97,6 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 .temperature-hist-note {font-size:.75rem;color:#66768a;margin:0;text-align:center;}
 #temperature-hist-panel[hidden] {display:none;}
 
-
 /* Narrative sections added before/after the three interactive metric slides. */
 .narrative-step .step-card { max-width: 460px; }
 .narrative-step .data-caveat {font-size: .86rem; color: #62788a; border-top: 1px solid #dae4ec; padding-top: 16px; margin-top: 18px;}
@@ -132,3 +131,12 @@ h2 { font-size: clamp(2rem, 3vw, 2.75rem); letter-spacing: -.04em; line-height: 
 
 /* Low / medium / high groups are data terciles, not normative scores. */
 .thirds-caption { text-align: center; font-size: .7rem; color: #546b7d; padding: 2px 8px 0; }
+
+/* Optional source and limitation notes in each variable slide. */
+.metric-explainer { margin: 18px 0 12px; border: 1px solid #ccd9e4; border-radius: 10px; background: #fff; overflow: hidden; }
+.metric-explainer summary { cursor: pointer; padding: 10px 13px; color: #285d82; font-size: .85rem; font-weight: 750; }
+.metric-explainer summary:hover, .metric-explainer summary:focus-visible { background: #eef5f9; }
+.metric-explainer[open] summary { border-bottom: 1px solid #e0e8ef; }
+.metric-explainer p { padding: 0 13px; margin: 11px 0; font-size: .8rem; line-height: 1.58; color: #40566b; }
+.metric-explainer a { color: #17699d; text-decoration: underline; text-underline-offset: 2px; }
+.metric-explainer code { overflow-wrap: anywhere; font-size: .78rem; }

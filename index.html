@@ -58,6 +58,12 @@
           <p class="step-number">03 / 06</p>
           <h2>Climate comfort</h2>
           <p>How comfortable is a city's climate? Explore the projected 2026 annual average temperature of each state, applied as a proxy to its cities. Choose the temperature range you prefer; this is not a measure of daily comfortable-weather days.</p>
+          <details class="metric-explainer">
+            <summary>What does this temperature measure?</summary>
+            <p><strong>What it measures:</strong> This chart uses a projected 2026 annual average temperature for each state under the SSP1-2.6 climate scenario. The same state value is assigned to each city in that state.</p>
+            <p><strong>Where it comes from:</strong> Our team's processed state climate projections, merged into <code>city_metrics.csv</code>. This is a state-level model output, not an observed temperature for each city.</p>
+            <p><strong>Limitation:</strong> An annual average cannot tell us how many days have pleasant weather. When the daily temperature dataset is ready, we'll replace this proxy with the number of days within ±5°F of the visitor's preferred daily mean (default 75°F).</p>
+          </details>
           <div class="temperature-filter-story">
             <label for="temperature-unit-story">Temperature unit</label>
             <select id="temperature-unit-story" aria-label="Temperature unit"><option value="C">Celsius (°C)</option><option value="F">Fahrenheit (°F)</option></select>
@@ -76,6 +82,12 @@
           <p class="step-number">04 / 06</p>
           <h2>Housing affordability</h2>
           <p>Housing affordability depends on your budget. Choose the maximum typical home value you would consider. The distribution shows how many cities fall within different home-value ranges; your cutoff carries into the final map.</p>
+          <details class="metric-explainer">
+            <summary>What does Zillow home value mean?</summary>
+            <p><strong>What it measures:</strong> Zillow Home Value Index (ZHVI) estimates the typical home value in an area. It is not the same as the price of a specific listing, a monthly rent, or household income.</p>
+            <p><strong>Where it comes from:</strong> Zillow Research's city-level ZHVI data, using the October 31, 2026 value in our merged dataset. <a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener noreferrer">Zillow data and methodology</a>.</p>
+            <p><strong>Limitation:</strong> Home value is one affordability indicator, but actual affordability also depends on income, financing, taxes, and whether someone rents or buys.</p>
+          </details>
           <div class="housing-filter-story">
             <label for="housing-max-story">Maximum Zillow home value <strong id="housing-max-label">All prices</strong></label>
             <input id="housing-max-story" type="range" min="60000" max="3800000" step="10000" value="3800000" aria-label="Maximum housing value" />
@@ -90,6 +102,12 @@
           <p class="step-number">05 / 06</p>
           <h2>City population</h2>
           <p>Some people prefer bustling cities; others prefer space and quiet. Use the sliders to explore how cities differ in total population. Smaller populations are not necessarily less dense: this dataset measures residents, not people per square mile.</p>
+          <details class="metric-explainer">
+            <summary>What does city population tell us?</summary>
+            <p><strong>What it measures:</strong> The estimated number of residents in a city in 2025. Higher values indicate more residents, not necessarily more crowded neighborhoods.</p>
+            <p><strong>Where it comes from:</strong> U.S. Census Bureau's Vintage 2025 city and town population estimates, using the <code>POPESTIMATE2025</code> field. <a href="https://www.census.gov/data/tables/time-series/demo/popest/2020s-total-cities-and-towns.html" target="_blank" rel="noopener noreferrer">Census city and town estimates</a>.</p>
+            <p><strong>Limitation:</strong> Population is not population density. Cities with similar populations can have very different land areas and built environments.</p>
+          </details>
           <div class="population-filter-story">
             <label for="population-min-story">Minimum city population <strong id="population-min-label">No minimum</strong></label>
             <input id="population-min-story" type="range" min="0" max="100" step="1" value="0" />
